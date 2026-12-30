@@ -1,0 +1,244 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="feedback-endpoint" content="">
+<title>KuTrip — путешествия вслепую и по бюджету</title><meta property="og:title" content="KuTrip — куда летим на этот раз?"><meta property="og:description" content="Задайте бюджет и откройте один из 23 городов. Бесплатное демо с примерными ценами."><meta property="og:type" content="website"><meta property="og:image" content="https://bobbiekanob.github.io/kutrip/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJLdVRyaXAiPjxnIGZpbGw9IiM1OGUxZDMiIGNvbG9yPSIjNThlMWQzIj48cGF0aCBkPSJNNiAxNyA0MiA0djQ2TDg2IDZoMzJMNjQgNjFsNTIgNTRINzBMNDIgODJ2MjBMNiAxMTZaIi8+PHBhdGggZD0iTTYgMTcgNDIgNHY0Nkw2IDg2WiIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Im00MiA4MiAyMi0yMSA1MiA1NEg3MFoiIGZpbGw9IiMyMDg4ODYiLz48L2c+PC9zdmc+"><meta name="description" content="Выберите город вылета и бюджет. Откройте случайное направление или сравните поездки с перелётом и отелем. Демо с примерными ценами.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090e15;color:#faf8f3;font:16px/1.45 'Segoe UI',sans-serif;--g:#ffcb78;--b:#ffffff33}button,select,input{font:inherit;color:inherit;cursor:pointer}button,select{background:none;border:none;padding:0;transition:.23s}button:hover{color:var(--g);filter:brightness(1.13)}button:active{scale:.98}svg{width:21px;height:21px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}button svg{margin-right:8px}header,.row,.actions,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:14px}header,footer{padding:0 6%;height:86px;border-bottom:1px solid #ffffff20}header{position:relative;z-index:2;background:#090e1566}.logo{font-size:25px;font-weight:650;letter-spacing:-1px}.logo svg{color:var(--g);width:39px;height:39px}.tools{display:flex;gap:24px}.tools button{font-size:15px}nav{background:#090e158a;border:1px solid var(--b);border-radius:50px;padding:5px;gap:1px}nav button,.outline,.main,.chip,select{border-radius:40px;padding:11px 20px;font-size:15px;font-weight:550}nav button.active,.chip.active{background:#ffcf8020;color:var(--g);box-shadow:inset 0 0 0 1px #ffcb7877}
+#scenery{position:absolute;inset:0 0 auto;height:clamp(700px,91vh,980px);z-index:-1;background-size:cover;background-position:center 55%}
+main{width:88%;max-width:1510px;margin:auto;min-height:77vh;padding:36px 0}
+.hero,.detail{display:grid;grid-template-columns:49% 51%;align-items:center;min-height:clamp(525px,68vh,820px)}
+.tag{font-size:13px;font-weight:600;letter-spacing:.25em;text-transform:uppercase;color:var(--g);display:flex;align-items:center;gap:15px}.tag:before{content:'';width:42px;height:1px;background:var(--g)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(48px,5.55vw,98px);letter-spacing:-.055em;line-height:1.05;margin:21px 0}em{font:italic 1.17em/.98 Georgia;color:var(--g);letter-spacing:-.045em}h2{font-size:clamp(26px,2.4vw,40px);letter-spacing:-.035em}h3{font-size:19px;margin:17px 0 9px}p,small,.muted,footer{color:#bac2ce}small,footer{font-size:14px}.control{width:min(450px,96%);margin-top:30px}.value{font-size:23px;font-weight:600;color:var(--g)}
+input[type=range]{width:100%;margin:18px 0 11px;appearance:none;height:5px;border-radius:20px;background:linear-gradient(90deg,var(--g) var(--fill),#ffffff36 var(--fill))}input::-webkit-slider-thumb{appearance:none;width:19px;height:19px;background:var(--g);border-radius:50%;box-shadow:0 0 0 6px #ffcb7828}input::-moz-range-thumb{background:var(--g);border-radius:50%}.actions{margin-top:26px;justify-content:flex-start}.outline,.chip,select{border:1px solid var(--b);background:#12192399}.main,.outline{padding:16px 25px;font-size:17px}.main{background:linear-gradient(120deg,#ffda94,#f4a83c);color:#19150e!important;font-weight:700;box-shadow:0 5px 25px #ffae3618}.actions .main{flex:1}
+.stack{position:relative;width:81%;margin:auto;aspect-ratio:1.13;transform:rotate(-7deg);isolation:isolate}.paper,.stack:before,.stack:after{background:#f7ecd5;border-radius:7px;box-shadow:0 18px 38px #0008,inset 0 0 22px #85511533;position:absolute;inset:0;padding:3%;background-image:linear-gradient(117deg,#fff5,#d6af7636)}.stack:before,.stack:after{content:'';transform:rotate(15deg) translate(5%,1%);z-index:-2;background:linear-gradient(#0003,#0003),var(--under) center/cover;border:12px solid #d5c6a9}.stack:after{transform:rotate(7deg) translate(2%,0);z-index:-1;border-color:#ede1c5;background-image:var(--other)}
+.paper img{width:100%;height:81%;object-fit:cover;display:block;filter:saturate(.88)}.caption{height:19%;display:flex;align-items:center;justify-content:space-between;padding:1% 4% 0;font:italic clamp(24px,3vw,53px) 'Segoe Script',Georgia;color:#30241c}.caption svg{width:31%;height:155%;color:#604d3b;transform:rotate(14deg)}
+.rail{display:flex;gap:18px;overflow:auto;scrollbar-width:none;padding:20px 0 12px}.tile{position:relative;border-radius:17px;overflow:hidden;text-align:left;min-width:calc((100% - 72px)/5);height:222px;border:1px solid var(--b);isolation:isolate;display:flex;flex-direction:column;justify-content:end;align-items:start;padding:17px}.tile img,.tile:after{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;z-index:-2;transition:.6s}.tile:after{content:'';background:linear-gradient(transparent 25%,#06090eec);z-index:-1}.tile:hover img{transform:scale(1.07)}.tile b{font-size:21px}.tile span{color:var(--g);margin-top:7px}.tile small{color:white}.round{border:1px solid var(--b);padding:10px;border-radius:50%;display:grid;place-items:center}.round svg{margin:0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin-top:22px}.grid .tile{height:275px}.toolbar{margin:30px 0;flex-wrap:wrap}
+dialog{background:#131b25;color:white;border:1px solid var(--b);padding:25px;border-radius:22px;max-height:92dvh;width:min(670px,95vw);scrollbar-color:#555 transparent}dialog::backdrop{background:#03070bc9;backdrop-filter:blur(8px)}body:has(dialog[open]){overflow:hidden}.chips{display:flex;gap:7px;flex-wrap:wrap}.chip,select{font-size:14px;padding:8px 13px}select{background:#1b2633}dialog p{margin:12px 0}dialog .foot{position:sticky;bottom:-25px;background:#131b25;padding:17px 0;margin-top:12px;border-top:1px solid var(--b)}.foot .main{padding:12px 18px;font-size:16px}
+.hotel{display:flex;text-align:left;width:100%;align-items:center;gap:14px;border:1px solid var(--b);border-radius:15px;padding:10px;margin:12px 0;background:#101721dd}.hotel img{width:21%;height:83px;object-fit:cover;border-radius:9px}.hotel strong{margin-left:auto;white-space:nowrap}.hotel span{color:var(--g)}.hotel.active{border-color:var(--g);background:#31291e}.detail .stack{width:77%;margin-left:4%}.detail h1{font-size:clamp(36px,4vw,63px)}.detail .actions{margin-top:15px}.detail .main{flex:none}.empty{text-align:center;padding:80px 0}.spin{text-align:center;overflow:hidden;padding:32px 0}.deck{position:relative;margin:52px auto;width:min(42vw,520px);aspect-ratio:1.13}.deck .paper{transition:transform .4s,opacity .4s}footer{border-top:1px solid var(--b);height:auto;padding-block:22px}.fade{animation:appear .38s ease-out}@keyframes appear{from{opacity:.2;transform:translateY(12px)}}.total{border-top:1px solid var(--b);padding-top:12px;margin:15px 0}.gold{color:var(--g)}
+@media(max-width:1050px){.tools button{font-size:0}.grid{grid-template-columns:repeat(3,1fr)}.tile{min-width:29%}.main,.outline{padding:15px 17px;font-size:16px}.logo{font-size:21px}.hero{grid-template-columns:53% 47%}}
+@media(max-width:760px){header{flex-wrap:wrap;height:auto;padding:13px 5%;gap:11px}nav{order:3;width:100%}nav button{flex:1;padding:9px 3px}.tools{gap:15px}.logo svg{width:31px;height:31px}main{width:90%;padding:22px 0}.hero,.detail{display:flex;flex-direction:column;min-height:0;gap:24px}.hero>div:first-child,.detail>div{width:100%}.hero>div:first-child{display:contents}h1{font-size:10vw;text-align:center;margin:0}.hero{gap:14px}.hero .tag{font-size:10px}.hero .tag:before{display:none}.hero p{text-align:center;font-size:14px}.control{order:4;margin:8px 0 27px;width:100%}.stack,.detail .stack{width:min(62%,320px);margin:18px auto}.caption{font-size:5vw}.deck{width:65vw}.spin{padding-top:90px}.grid{grid-template-columns:1fr 1fr;gap:9px}.tile{min-width:59%;padding:12px}.grid .tile{height:225px}.tile b{font-size:18px;overflow-wrap:anywhere}.row{gap:8px}.main,.outline{padding:14px 12px;font-size:15px}.actions{gap:9px;margin-top:17px}.hotel{font-size:14px;gap:8px}.hotel img{height:70px}.hotel small{font-size:12px}.detail h1{text-align:left;margin:12px 0}.toolbar{margin:12px 0}.detail .actions{flex-wrap:wrap}dialog{padding:16px}dialog .foot{bottom:-16px}footer{flex-wrap:wrap}.grid .tile span{font-size:14px}.value{font-size:20px}.tag{letter-spacing:.14em}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.departure{display:flex;align-items:center;gap:14px;color:#e3e5e9;flex-wrap:wrap}.departure svg{color:var(--g);width:18px}.departure .chip{font-size:16px}#air{font-size:14px;margin-top:14px;color:#d0d5df}.control{margin-top:19px}.actions{margin-top:18px}#search{background:#0b1219;border:1px solid var(--b);padding:13px;border-radius:12px;width:100%;margin-bottom:20px;cursor:text}#ports{max-height:48vh;overflow:auto}.tile{min-width:calc((100% - 72px)/5)}.tile b{line-height:1.15}.grid .tile{min-width:0}dialog .foot{z-index:5}dialog{scroll-padding-bottom:100px} .hero .chip{max-width:100%} @media(max-width:500px){dialog .toolbar{display:grid;grid-template-columns:1fr 1fr}dialog .toolbar select{width:100%}.control .row{font-size:14px}.grid .tile{min-width:0}.actions button{font-size:14px}.actions button svg{margin-right:4px}}.hotel strong{font-size:16px}
+@media(max-width:1050px){.tile{min-width:30%}}@media(max-width:760px){.tile{min-width:60%}.departure{justify-content:center;font-size:14px;gap:9px}.departure .chip{font-size:14px}.hotel strong{font-size:14px}#air{font-size:13px}.grid .tile small{font-size:12px}.grid .tile{padding:9px}.hero h1{font-size:9.6vw}}
+.logo{font:italic bold clamp(22px,2.3vw,36px)/1.2 Georgia,'Times New Roman',serif;color:#fff2d6;letter-spacing:-.045em}.logo svg{transform:rotate(-9deg);margin-right:12px}.rooms{max-height:clamp(280px,39vh,460px);overflow-y:auto;scrollbar-color:#d4ad74 #161c24;scrollbar-width:thin;padding-right:10px;scroll-padding:8px}.hotel{margin:8px 0}.hotel img{height:70px}.detail h1{margin:10px 0}.detail h3{margin-bottom:2px}.spin{width:100vw;margin-left:calc(50% - 50vw);padding:3vh 0}.spin .tag{justify-content:center}.spin .tag:before{display:none}.spin h2{margin-top:14px;min-height:54px}.window{--w:min(29vw,44vh,480px);position:relative;height:calc(var(--w)*.94 + 84px);overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}.band,.lens{width:var(--w);position:absolute;left:calc(50% - var(--w)/2);top:45px;height:calc(var(--w)*.84)}.band{will-change:transform}.ticket{position:absolute;inset:0 auto 0 0;width:100%;padding:0 2.5%;transition:opacity .55s,transform .6s}.ticket .paper{inset:0 2.5%;box-shadow:0 10px 26px #0008}.ticket .caption{font-size:calc(var(--w)*.075)}.lens{border:3px solid var(--g);border-radius:11px;box-shadow:0 0 32px #ffbd5536,0 0 0 100vw #060c1559;transition:opacity .4s}.lens:before,.lens:after{content:'';position:absolute;left:calc(50% - 12px);border:12px solid transparent;border-top:17px solid var(--g);top:-24px}.lens:after{transform:rotate(180deg);top:auto;bottom:-24px}.track{width:min(380px,65vw);height:3px;background:#ffffff30;margin:0 auto 25px}.track div{background:var(--g);height:100%;transform-origin:left}.done .ticket:not(.win){opacity:.25}.done .win{transform:scale(1.13) rotate(-3deg);z-index:5}.done .lens{opacity:0}.done h2{color:var(--g)}.done .win .paper{box-shadow:0 0 40px #ffbc5244}
+@media(max-width:760px){.window{--w:min(64vw,47vh)}.spin h2{font-size:23px}.rooms{max-height:365px}.logo{font-size:24px}.spin{padding-top:6vh}.detail .stack{width:55%}}
+body{overflow-x:clip}.spin .outline{margin:5px}.done #skip{background:var(--g);color:#17120e}.rooms .hotel img{height:58px}.rooms .hotel{padding:7px}.rooms .hotel div{line-height:1.24}.rooms{max-height:clamp(320px,43vh,530px)}@media(max-width:760px){.spin{padding-top:2vh}.spin h2{font-size:21px}.spin .outline{padding:12px 14px}.rooms{max-height:345px}}.window{--w:min(33vw,47vh,490px);height:calc(var(--w)*1.12 + 80px);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}.band{top:48px;transform:none}.ticket{left:0;transform-origin:50% 267%;transition:opacity .42s}.ticket .paper{box-shadow:0 12px 26px #0009,inset 0 0 16px #633d182e}.lens{display:none}.window:after{content:'';position:absolute;top:15px;left:calc(50% - 12px);border:12px solid transparent;border-top:17px solid var(--g)}.done .window:after{display:none}.done .ticket:not(.win){opacity:.42!important}.done .win .paper{transform:scale(1.13) translateY(3%);transition:transform .65s cubic-bezier(.16,.88,.25,1.3)}.done .win{transform-origin:center}.spin{padding-top:0}.track{margin-bottom:14px}.spin h2{margin-top:10px}.ticket .caption{font-size:calc(var(--w)*.073)}
+@media(max-width:760px){.window{--w:min(59vw,42vh);height:calc(var(--w)*1.12 + 70px)}.spin{padding-top:3vh}.spin h2{min-height:44px}.spin .tag{font-size:11px}}
+
+.window{--w:min(30vw,42vh,470px);--perspective:calc(var(--w)*3);height:calc(var(--w)*1.37 + 66px);mask-image:linear-gradient(0deg,transparent,#000 15%);width:100%}
+.band{height:var(--w);top:41px}.ticket,.done .ticket{padding:0;transform-origin:center;aspect-ratio:1}.ticket .paper{inset:0;aspect-ratio:1;padding:3%;box-shadow:0 12px 26px #000b}.ticket .caption{font-size:calc(var(--w)*.073)}.ticket .paper img{object-fit:cover}.done .ticket:not(.win){opacity:.64!important}.done .win .paper{transform:translateY(3%) scale(1.11);box-shadow:0 0 42px #f6b3514d,0 16px 27px #0009}.window:after{top:12px}
+.stack{aspect-ratio:1;width:min(78%,48vh)}.stack .caption{font-size:clamp(20px,2.4vw,39px)}
+@media(max-width:760px){.window{--w:min(56vw,40vh);height:calc(var(--w)*1.35 + 65px)}.stack,.detail .stack{width:min(57vw,300px)}.stack .caption{font-size:min(4.8vw,25px)}.spin .outline{font-size:14px}.spin{padding-top:2vh}}
+.done .ticket:not(.win){opacity:1!important;filter:brightness(.7)}.spin .tag{line-height:1.2}
+@media(min-width:761px){main:has(.spin){padding-top:18px}.window{--w:min(30vw,40vh,470px)}.spin h2{min-height:43px}.spin .outline{padding-block:12px}}
+@media(max-height:740px) and (min-width:761px){.window{--w:min(30vw,37vh,440px)}.spin h2{font-size:25px;min-height:34px}.spin .tag{display:none}.spin h2{margin-top:0}}
+@media(max-width:760px){.spin h2{display:grid;place-items:center;min-height:60px;padding:0 10px}.spin .outline{margin:3px;padding:11px 9px}}
+.hotel .roomPrice{text-align:right;font-size:19px;line-height:1.35}.roomPrice small{display:block;font-weight:400;font-size:13px}.roomPrice small:last-child{color:#f4d395;margin-top:3px}.rooms .hotel img{height:74px}.rooms .hotel{gap:10px}.total .value{white-space:nowrap}.total{flex-wrap:wrap}
+@media(max-width:1100px){.rooms .hotel img{width:18%}.rooms .hotel{gap:7px}.hotel .roomPrice{font-size:16px}.roomPrice small{font-size:12px}}
+@media(max-width:475px),(min-width:761px) and (max-width:930px){.rooms .hotel{display:grid;grid-template-columns:30% 1fr;gap:7px 12px;padding:10px}.rooms .hotel img{height:68px;width:100%}.rooms .hotel .roomPrice{grid-column:1/-1;display:grid;grid-template-columns:1fr;text-align:left;align-items:center;font-size:18px;border-top:1px solid #ffffff24;padding-top:6px}.roomPrice small{font-size:13px}.roomPrice small:last-child{grid-column:1/-1;margin:2px 0 0}.rooms .hotel .roomPrice{white-space:normal}.rooms{max-height:420px;padding-right:4px}.rooms .hotel small{font-size:13px}.rooms .hotel b{font-size:16px}}
+body{--g:#58e1d3}.logo svg{width:auto;height:44px;max-width:230px;transform:none;margin:0}.main{background:linear-gradient(120deg,#9bf2df,#42d2c1);box-shadow:none}.chip.active,nav button.active{background:#58e1d315;box-shadow:inset 0 0 0 1px #58e1d37d}details{margin:12px 0;border:1px solid var(--b);padding:13px;border-radius:14px}summary{cursor:pointer;font-weight:600}summary span{color:var(--g)}details h4{margin:12px 0 6px;font-size:14px;color:#cdd7de}.hero .tag{letter-spacing:.15em}.region{font-size:14px;color:var(--g);margin:14px 0 6px}.chip.active:before{content:'✓ '}.demoNote{font-size:14px;color:#ced5dd;margin-top:8px}.rooms .hotel.active{background:#162e33}.sectionFilters{margin-top:16px}@media(max-width:760px){.logo svg{height:34px}.hero .tag{letter-spacing:.08em}.demoNote{font-size:12px}} #review{width:min(440px,93vw);padding:24px;overflow:auto}#review h2{font-size:clamp(22px,6vw,29px);margin-top:12px}#review .dismiss{position:absolute;top:10px;right:13px;width:40px;height:40px;font-size:27px}
+#review fieldset{margin:18px 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;border:0;min-width:0}
+#review fieldset label{display:grid;justify-items:center;align-content:center;position:relative;font-size:13px;line-height:1.2;min-height:84px;text-align:center;border-radius:13px;border:1px solid var(--b);cursor:pointer}
+#review fieldset label:has(:checked){color:var(--g);border-color:var(--g);background:#193433}
+#review fieldset label:focus-within{outline:2px solid #fff;outline-offset:1px}
+#review input[type=radio]{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%}
+#review fieldset span{font-size:27px;line-height:1.6}
+#review textarea{display:block;width:100%;border-radius:11px;color:white;font:inherit;resize:vertical;background:#0a1018;border:1px solid var(--b);margin:7px 0 11px;padding:12px}
+#review small{display:block;font-size:13px}#review .actions{gap:17px}#review .main{font-size:15px;padding:13px 10px}#review .pass{font-size:14px}#receipt{color:var(--g);font-size:15px}#receipt:empty{display:none}
+#review button:disabled{opacity:.55;cursor:default}
+@media(max-width:370px){#review{padding:16px}#review fieldset label{font-size:12px}}
+#review h2{margin-bottom:20px}#review label{font-size:15px;font-weight:600}#visitor{font:inherit;color:white;background:#0a1018;border:1px solid var(--b);border-radius:11px;width:100%;margin:7px 0 16px;padding:12px;cursor:text}#visitor:focus,#opinion:focus{outline:2px solid var(--g);outline-offset:1px}#review .actions{gap:12px}#review .dismiss{line-height:1}#review textarea{min-height:110px}</style>
+<body><div id="scenery"></div><header></header><main></main><footer><span>Демо-версия · Цены и отели условные, изображения созданы ИИ</span><button onclick="help()">Как это работает?</button><button class="chip" onclick="openReview()">Оставить отзыв</button></footer><dialog></dialog>
+<dialog id="review" aria-labelledby="reviewTitle">
+<form id="survey">
+<button class="dismiss" type="button" aria-label="Закрыть" onclick="reviewBox.close()">×</button>
+<div class="tag">KuTrip</div><h2 id="reviewTitle">Обратная связь</h2>
+<label for="visitor">Ваше имя</label>
+<input id="visitor" type="text" name="name" maxlength="70" placeholder="Как к вам обращаться?" autocomplete="given-name">
+<label for="opinion">Текст сообщения <span class="gold" aria-hidden="true">*</span></label>
+<textarea name="message" id="opinion" rows="4" placeholder="Что понравилось? Что можно улучшить?" maxlength="1500" required></textarea>
+<input type="text" name="_gotcha" tabindex="-1" hidden autocomplete="off">
+<small id="notice"></small>
+<p role="status" id="receipt"></p>
+<div class="actions"><button type="submit" class="main" id="deliver">Отправить сообщение</button><button type="button" class="pass" onclick="reviewBox.close()">Закрыть</button></div></form></dialog><script>
+const pics=["img/0.webp","img/1.webp","img/2.webp","img/3.webp","img/4.webp","img/5.webp","img/6.webp","img/7.webp","img/8.webp","img/9.webp","img/10.webp","img/11.webp","img/12.webp","img/13.webp","img/14.webp","img/15.webp","img/16.webp","img/17.webp","img/18.webp","img/19.webp","img/20.webp","img/21.webp","img/22.webp","img/23.webp","img/24.webp","img/25.webp","img/26.webp","img/27.webp","img/28.webp","img/29.webp","img/30.webp","img/31.webp","img/32.webp","img/33.webp","img/34.webp"],$=s=>document.querySelector(s),main=$('main'),dlg=$('dialog')
+const paths={plane:'M2 10 22 2 15 22 10 14 2 10 M10 14 22 2 M10 14 9 20 13 17',filter:'M2 7h6m4 0h10M2 17h11m4 0h5M8 5h4v4H8zM13 15h4v4h-4z',heart:'M12 21 3 12C-3 4 7 0 12 7c5-7 15-3 9 5Z',random:'M2 6h3c6 0 7 12 13 12h4m-4-4 4 4-4 4M2 18h3q2 0 4-3m6-7q1-2 4-2h3m-4-4 4 4-4 4',wallet:'M21 7H4a2 2 0 0 1 0-4h14v4M2 5v14q0 2 2 2h17V7m0 5h-6v4h6',left:'M15 5 8 12l7 7',right:'M9 5l7 7-7 7',close:'M5 5l14 14M19 5 5 19',help:'M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20M9 9a3 3 0 1 1 4 3l-1 1v1m0 3v.2'}
+const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'
+const countries=['Грузия','Россия','Беларусь','Узбекистан','Таджикистан','Казахстан','Армения']
+const data=[['Тбилиси',0,19,4,26,0],['Степанцминда',0,22,4,15,0],['Санкт-Петербург',1,7,5,18,0],['Самарканд',3,20,3,32,0],['Ереван',6,18,4,29,0],['Алматы',5,21,5,25,1],['Минск',2,9,4,21,0],['Сочи',1,13,6,26,1],['Казань',1,8,4,22,0],['Грозный',1,12,4,28,0],['Душанбе',4,23,3,33,1],
+['Гюмри',6,18,3,22,0],['Дилижан',6,18,4,19,1],['Севан',6,18,4,18,0],
+['Батуми',0,20,5,26,1],['Кутаиси',0,19,3,27,0],['Сигнахи',0,19,4,25,0],
+['Худжанд',4,22,3,31,0],['Пенджикент',4,23,3,28,0],['Хорог',4,23,3,21,0],
+['Ташкент',3,19,4,33,0],['Бухара',3,21,3,34,0],['Хива',3,21,3,34,0]]
+const via={1:'Тбилиси',12:'Ереван',13:'Ереван',16:'Тбилиси',18:'Душанбе',19:'Душанбе',22:'Ургенч'}
+const hubs=[['Гюмри',41,44],['Батуми',42,42],['Кутаиси',42,43],['Худжанд',40,70],['Бухара',40,64],['Ургенч',42,61]]
+const photo=i=>pics[i>=11?i+12:i]
+const order=[3,5,8,7,6,4,9,10,2,1,0,14,12,17,21,11,15,19,22,13,16,18,20],country=i=>i===9?'Россия · Чечня':countries[data[i][1]],money=n=>Math.round(n*1000).toLocaleString('ru-RU')+' ₽',name=i=>data[i][0]
+const defaults=()=>({origin:0,budget:80,people:2,nights:5,month:1,rating:8,only:[],been:[],skip:[],avoid:[]})
+let f=defaults(),draft,mode=0,screen='home',last=-1,run=0,sort=0,back='home',saved=[]
+
+const months=['Март','Июнь','Сентябрь','Декабрь'],temp=(i,x)=>data[i][4]+[-14,0,-5,-22][x.month],fare=(i,x)=>ticket(i,x)*x.people
+const ports=[['Москва',56,38],['Санкт-Петербург',60,30],['Казань',56,49],['Екатеринбург',57,61],['Новосибирск',55,83],['Самара',53,50],['Уфа',55,56],['Сочи',44,40],['Грозный',43,46],['Минск',54,28],['Алматы',43,77],['Астана',51,71],['Ташкент',41,69],['Самарканд',40,67],['Душанбе',39,69],['Ереван',40,45],['Тбилиси',42,45],['Баку',40,50],['Бишкек',43,75],['Красноярск',56,93],['Иркутск',52,104],['Владивосток',43,132],['Пермь',58,56],['Омск',55,73],['Тюмень',57,65],['Челябинск',55,61],['Нижний Новгород',56,44],['Калининград',55,20],['Махачкала',43,47],['Волгоград',49,44],['Краснодар',45,39],['Владикавказ',43,45],['Минеральные Воды',44,43],['Хабаровск',48,135],['Сургут',61,73],['Оренбург',52,55],['Саратов',52,46]]
+const origin=x=>ports[x.origin][0]
+function ticket(i,x){
+let b=[...ports,...hubs].find(a=>a[0]===(via[i]||name(i))),dist=a=>Math.hypot((a[1]-b[1])*111,(a[2]-b[2])*72)
+return Math.max(5,Math.round((data[i][2]+(dist(ports[x.origin])-dist(ports[0]))*.004+(x.origin?2:0)+[ -1,0,1,3 ][x.month])*2)/2)}
+function choosePort(){modal('Город вылета','<p>Выберите город, чтобы пересчитать перелёт на всех пассажиров туда и обратно.</p><input type="search" id="search" placeholder="Поиск города" oninput="showPorts(this.value)"><div class="chips" id="ports"></div>');showPorts('');$('#search').focus()}
+function showPorts(q){$('#ports').innerHTML=ports.map(([v],i)=>v.toLowerCase().includes(q.toLowerCase().trim())?'<button class="chip '+(i===f.origin?'active':'')+'" onclick="f.origin='+i+';dlg.close();home()">'+v+'</button>':'').join('')||'<p>Этого города пока нет. Выберите ближайший из списка.</p>'}
+function hotels(i,x){return [3,4,0,5,6,1,7,8,2,9].map(j=>({j,price:Math.round((data[i][3]+[0,1,2,-1,-.5,.25,.5,1.3,1.6,2.4][j])*x.nights*Math.ceil(x.people/2)*100)/100,rating:[8.4,8.9,9.5,8.2,8.6,9.1,8.8,9.3,9.0,9.7][j],title:['Панорама','Тихий двор','Гранд Парк','Маяк','Липовый сад','Шале','Лофт 21','Солнечный','Атлас','Резиденция'][j]})).filter(h=>h.rating>=x.rating&&h.price+fare(i,x)<=x.budget)}
+function choices(x){return order.filter(i=>{let keys=[countries[data[i][1]],name(i),i===9?'Чечня':''];return name(i)!==origin(x)&&via[i]!==origin(x)&&(!x.only.length||keys.some(k=>x.only.includes(k)))&&!keys.some(k=>x.skip.includes(k)||x.been.includes(k))&&!(x.avoid.includes('Холод')&&temp(i,x)<18)&&!(x.avoid.includes('Жара')&&temp(i,x)>28)&&!(x.avoid.includes('Риск укусов насекомых')&&data[i][5]&&temp(i,x)>15)&&hotels(i,x).length})}
+const nights=x=>x.nights+(x.nights<5?' ночи':' ночей'),roomCount=x=>Math.ceil(x.people/2),roomsLabel=x=>roomCount(x)===1?'1 номер':'2 номера'
+const info=x=>'Вылет — '+origin(x)+' · '+months[x.month]+' · '+x.people+' чел. · '+nights(x),min=i=>fare(i,f)+hotels(i,f)[0].price
+function frame(s){run++;window.scrollTo(0,0);screen=s;$('header').innerHTML='<button class="logo" onclick="home()"><svg xmlns="http://www.w3.org/2000/svg" width="458" height="120" viewBox="0 0 458 120" role="img" aria-label="KuTrip"><g fill="#58e1d3" color="#58e1d3"><path d="M6 17 42 4v46L86 6h32L64 61l52 54H70L42 82v20L6 116Z"/><path d="M6 17 42 4v46L6 86Z" fill="#fff"/><path d="m42 82 22-21 52 54H70Z" fill="#208886"/></g><path transform="translate(144 13.5) scale(0.93)" d="M0 78.4 L0 0 L15.83 0 L15.83 34.81 L47.81 0 L69.09 0 L39.57 30.53 L70.7 78.4 L50.21 78.4 L28.66 41.6 L15.83 54.71 L15.83 78.4 ZM116.15 78.4 L116.15 69.89 C114.08 72.92 111.36 75.31 107.99 77.06 C104.63 78.81 101.07 79.68 97.33 79.68 C93.51 79.68 90.09 78.84 87.06 77.17 C84.03 75.49 81.84 73.14 80.48 70.11 C79.13 67.08 78.45 62.89 78.45 57.54 L78.45 21.6 L93.48 21.6 L93.48 47.7 C93.48 55.69 93.75 60.58 94.3 62.38 C94.86 64.18 95.86 65.61 97.33 66.66 C98.79 67.71 100.64 68.24 102.89 68.24 C105.45 68.24 107.75 67.53 109.79 66.12 C111.82 64.71 113.21 62.97 113.96 60.88 C114.71 58.8 115.08 53.69 115.08 45.56 L115.08 21.6 L130.11 21.6 L130.11 78.4 ZM163.42 78.4 L163.42 13.26 L140.16 13.26 L140.16 0 L202.46 0 L202.46 13.26 L179.25 13.26 L179.25 78.4 ZM220.91 78.4 L205.88 78.4 L205.88 21.6 L219.84 21.6 L219.84 29.68 C222.23 25.86 224.38 23.35 226.28 22.14 C228.19 20.93 230.36 20.32 232.78 20.32 C236.2 20.32 239.5 21.27 242.67 23.16 L238.02 36.26 C235.49 34.62 233.14 33.8 230.96 33.8 C228.86 33.8 227.08 34.38 225.61 35.53 C224.15 36.69 223 38.79 222.17 41.82 C221.33 44.85 220.91 51.19 220.91 60.86 ZM249.14 13.9 L249.14 0 L264.17 0 L264.17 13.9 ZM249.14 78.4 L249.14 21.6 L264.17 21.6 L264.17 78.4 ZM279.14 21.6 L293.16 21.6 L293.16 29.95 C294.97 27.09 297.43 24.78 300.53 22.99 C303.64 21.21 307.08 20.32 310.86 20.32 C317.45 20.32 323.05 22.91 327.65 28.07 C332.25 33.24 334.55 40.45 334.55 49.68 C334.55 59.16 332.23 66.53 327.59 71.79 C322.96 77.05 317.34 79.68 310.75 79.68 C307.61 79.68 304.77 79.06 302.22 77.81 C299.67 76.56 296.99 74.42 294.17 71.39 L294.17 100 L279.14 100 ZM294.01 49.04 C294.01 55.42 295.28 60.13 297.81 63.18 C300.34 66.23 303.42 67.75 307.06 67.75 C310.55 67.75 313.46 66.35 315.78 63.56 C318.09 60.76 319.25 56.17 319.25 49.79 C319.25 43.83 318.06 39.41 315.67 36.52 C313.28 33.64 310.32 32.19 306.79 32.19 C303.12 32.19 300.07 33.61 297.65 36.44 C295.22 39.28 294.01 43.48 294.01 49.04 Z" fill="#fff7eb"/></svg></button><nav>'+['Вслепую','По бюджету'].map((a,i)=>'<button class="'+(mode==i?'active':'')+'" onclick="mode='+i+';home()">'+icon(i?'wallet':'random')+a+'</button>').join('')+'</nav><div class="tools"><button aria-label="Как это работает" onclick="help()">'+icon('help')+'Как это работает</button><button aria-label="Избранное" onclick="favorites()">'+icon('heart')+'Избранное'+(saved.length?' · '+saved.length:'')+'</button></div>';main.className='';void main.offsetWidth;main.className='fade'}
+$('#scenery').style.backgroundImage='linear-gradient(0deg,#090e15,transparent 58%),linear-gradient(90deg,#060c15f7,#0b142392 60%,#07142650),url('+pics[12]+')'
+function card(i){return '<div class="paper"><img alt="'+name(i)+'" src="'+(i===0?pics[11]:photo(i))+'"><div class="caption"><span style="font-size:'+(name(i).length>10?62:100)+'%">'+name(i)+'</span><svg viewBox="0 0 150 100"><circle cx="49" cy="50" r="44"/><circle cx="49" cy="50" r="38" stroke-dasharray="3 3"/><path d="M17 61 39 34 52 50 61 39 82 61ZM30 46l9 1 4-7M28 68h42M85 34q13-8 30 0t33 0m-63 10q13-8 30 0t33 0m-63 10q13-8 30 0t33 0m-63 10q13-8 30 0t33 0"/></svg></div></div>'}
+function stack(i){return '<div class="stack" style="--under:url('+pics[3]+');--other:url('+pics[1]+')">'+card(i)+'</div>'}
+function controls(){return '<div class="control"><div class="row"><label for="budget">Бюджет поездки</label><b class="value"></b></div><input id="budget" type="range" min="15" max="200" value="'+f.budget+'" oninput="f.budget=+this.value;update()"><div class="row"><small>15 000 ₽</small><small>200 000 ₽</small></div><div id="air"></div><div class="actions"><button class="outline" onclick="filters()">'+icon('filter')+'Фильтры</button><button class="main" id="start" onclick="go()"></button></div></div>'}
+function home(){frame('home');main.innerHTML='<section class="hero"><div><div class="tag">Бесплатное демо · 23 города</div><h1>Путешествие<br><em>'+(mode?'по бюджету':'вслепую')+'</em></h1><div class="departure"><button class="chip" id="from" onclick="choosePort()">'+icon('plane')+origin(f)+' ⌄</button><button onclick="filters()">'+months[f.month]+' · '+f.people+' чел. · '+f.nights+' ноч.</button></div>'+controls()+'</div><div id="heroPic" style="display:contents"></div></section><div class="row"><h2>'+(mode?'Подходящие поездки':'Куда можно попасть')+'</h2><div class="row">'+['left','right'].map((k,j)=>'<button class="round" aria-label="'+(j?'Далее':'Назад')+'" onclick="document.querySelector(\'.rail\').scrollBy({left:'+(j?1:-1)+'*innerWidth*.58,behavior:\'smooth\'})">'+icon(k)+'</button>').join('')+'</div></div><div class="rail"></div>';update()}
+function tile(i){return '<button class="tile" onclick="detail('+i+')"><img src="'+photo(i)+'" alt=""><small>'+country(i)+'</small><b>'+name(i)+'</b><span>от '+money(min(i))+'</span><small>Перелёт ≈ '+money(fare(i,f))+'</small></button>'}
+function update(){let a=choices(f);$('.value').textContent='до '+money(f.budget);$('#budget').style.setProperty('--fill',(f.budget-15)/1.85+'%');$('#start').innerHTML=!a.length?'Изменить условия':mode?'Подобрать · '+a.length:icon('random')+'Листать открытки';$('#air').textContent=a.length?'Перелёт туда и обратно в среднем ≈ '+money(Math.round(a.reduce((sum,i)=>sum+fare(i,f),0)/a.length*10)/10)+' на '+f.people+' чел. · демо':'Попробуйте другой бюджет';$('.rail').innerHTML=a.map(tile).join('')||'<p>Ничего не найдено. Увеличьте бюджет или измените фильтры.</p>';$('#heroPic').innerHTML=a.length?stack(a.includes(0)?0:a[0]):'<p class="empty">Нет подходящих поездок</p>'}
+
+function modal(title,html){dlg.innerHTML='<div class="row"><h2>'+title+'</h2><button aria-label="Закрыть" onclick="dlg.close()">'+icon('close')+'</button></div>'+html;if(!dlg.open)dlg.showModal()}
+function help(){modal('Как это работает','<h3>Вслепую</h3><p>Задайте бюджет на всех участников и нажмите «Листать открытки». Открытки покажут одно случайное направление из доступных. На остановке нажмите «Посмотреть отели» или повторите прокрутку того же результата. Если есть выбор, новый розыгрыш не повторит предыдущий город.</p><h3>По бюджету</h3><p>Сравните поездки и выберите город сами. Под шкалой бюджета показано среднее по подходящим направлениям. На карточке города указана цена перелёта для всей группы. В обеих вкладках учитываются одни и те же фильтры. Исключения имеют приоритет.</p><h3>Что входит в стоимость</h3><p>Дорога из выбранного города туда и обратно и один двухместный номер на каждых двоих. Питание и расходы на месте не учтены.</p><p>Цена перелёта моделируется по расстоянию и сезону. Наличие рейсов и пересадки не проверяются. Для некоторых направлений указан город прилёта. Дорога оттуда до места отдыха в цену не входит.</p><p>Это демонстрация без оплаты и бронирования. Отели, цены, рейтинги и сезонные условия вымышлены. Избранное хранится в этом браузере, если доступно локальное хранилище.</p>')}
+const groups={only:[...countries,'Чечня',...data.map(d=>d[0])],been:[...countries,'Чечня',...data.map(d=>d[0])],skip:[...countries,'Чечня',...data.map(d=>d[0])],avoid:['Холод','Жара','Риск укусов насекомых']}
+function groupHTML(k,i){
+let chip=v=>'<button data-group="'+k+'" class="chip '+(draft[k].includes(v)?'active':'')+'" onclick="toggle(this,'+groups[k].indexOf(v)+')">'+v+'</button>'
+if(k==='avoid')return '<h3>Хочу избежать</h3><div class="chips">'+groups.avoid.map(chip).join('')+'</div>'
+return '<details '+(i===0?'open':'')+'><summary>'+['Куда хочу','Уже был','Не хочу ехать'][i]+' <span id="qty'+k+'">'+(draft[k].length||'')+'</span></summary><h4>Страны и регионы</h4><div class="chips">'+[...countries,'Чечня'].map(chip).join('')+'</div>'+countries.map((country,j)=>'<div class="region">'+country+'</div><div class="chips">'+data.filter(d=>d[1]===j).map(d=>chip(d[0])).join('')+'</div>').join('')+'</details>'
+}
+function filters(reset=false){draft=reset?defaults():structuredClone(f)
+let selects=[['people','Гости',[1,2,3,4]],['nights','Ночей',[2,3,4,5,6,7,10,14]],['month','Когда',months],['rating','Рейтинг от',[8,8.5,9]]].map(([key,title,a])=>'<label>'+title+'<br><select onchange="draft.'+key+'=+this.value;count()">'+a.map((v,i)=>{let b=key=='month'?i:v;return '<option value="'+b+'" '+(b===draft[key]?'selected':'')+'>'+v+'</option>'}).join('')+'</select></label>').join('')
+modal('Фильтры','<div class="row toolbar">'+selects+'</div><small>Можно выбрать целые страны или отдельные города. Пустой выбор включает все направления. Исключения имеют приоритет.</small>'+Object.keys(groups).map(groupHTML).join('')+'<p><small>Холод ниже +18 °C, жара выше +28 °C. Данные для примера. Фильтр укусов не гарантирует безопасность. Чечня входит в Россию.</small></p><div class="row foot"><button onclick="filters(true)">Сбросить всё</button><button id="apply" class="main" onclick="applyFilters()"></button></div>');count();dlg.scrollTop=0}
+function count(){$('#apply').textContent='Показать · '+choices(draft).length+' из '+data.length}
+function toggle(b,j){let k=b.dataset.group,v=groups[k][j];draft[k]=draft[k].includes(v)?draft[k].filter(q=>q!==v):[...draft[k],v];b.classList.toggle('active');if(k!=='avoid')$('#qty'+k).textContent=draft[k].length||'';count()}
+function applyFilters(){f=draft;dlg.close();screen==='list'?list():home()}
+function go(){
+let a=choices(f);if(!a.length)return filters()
+if(mode){sort=0;a.sort((i,j)=>min(i)-min(j))}
+let pool=a.filter(i=>i!==last)
+let winner=mode?a[0]:(pool.length?pool[Math.floor(Math.random()*pool.length)]:a[0])
+if(!mode)last=winner
+frame('spin');let token=run
+let end=()=>{if(token===run)mode?list():detail(winner)}
+let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+main.innerHTML='<section class="spin"><div class="tag">'+(mode?'В пределах бюджета':'Путешествие вслепую')+'</div><h2 aria-live="polite">'+(mode?'Сравниваем поездки…':'Куда отправимся?')+'</h2><div class="window"><div class="band"></div><div class="lens"></div></div><div class="track"><div></div></div><button class="outline" id="skip">Показать сразу</button></section>'
+$('#skip').onclick=end
+let steps=a.length===1?0:mode?12:26,band=$('.band'),cells=[]
+for(let j=-5;j<=steps+5;j++){
+let i=a[(j-steps+a.indexOf(winner)+a.length*50)%a.length]
+if(!steps&&j!==0)continue
+let el=document.createElement('div');el.className='ticket';el.innerHTML=card(i);band.append(el);if(j===steps)el.classList.add('win')
+cells.push({j,el})
+}
+function orbit(d,m){
+const a=d*.36,k=Math.abs(d),side=Math.sin(a),depth=1-Math.cos(a),lift=Math.exp(-d*d*1.35)
+return {x:side*(m?179:210),y:depth*85+9*(1-lift),z:1/(1+depth*.99)*(.87+.13*lift),r:side*33,ry:-side*39,light:.59+.41*Math.exp(-k*.54),opacity:Math.min(1,4.3-k)}
+}
+function fan(pos){
+const compact=innerWidth<=760
+for(let {j,el} of cells){
+let d=pos-j,k=Math.abs(d)
+if(k>=4.3){el.style.visibility='hidden';continue}
+const {x,y,z,r,ry,light,opacity}=orbit(d,compact)
+el.style.visibility='visible';el.style.zIndex=Math.round(1000-k*100)
+el.style.opacity=opacity
+el.style.transform='translate('+x+'%,'+y+'%) perspective(var(--perspective)) rotateZ('+r+'deg) rotateY('+ry+'deg) scale('+z+')'
+el.firstChild.style.filter='brightness('+light+')'
+}}
+fan(0)
+function reveal(){
+if(token!==run||$('.spin').classList.contains('done'))return
+$('.spin').classList.add('done')
+$('.spin h2').textContent=(mode?'Лучшая цена · ':'')+name(winner)+' · от '+money(min(winner))
+$('#skip').textContent=mode?'Сравнить поездки':'Посмотреть отели'
+if(steps){let again=document.createElement('button');again.className='outline';again.textContent='Повторить анимацию';again.onclick=()=>{again.remove();$('.spin').classList.remove('done');$('#skip').textContent='Показать сразу';fan(0);play()};$('#skip').after(again)}}
+if(!steps){reveal();return}
+function play(){
+let duration=mode?3600:6800
+$('.spin h2').textContent=mode?'Сравниваем поездки…':'Куда отправимся?'
+let passed=0,previous=0
+function animate(now){
+if(token!==run)return
+if(previous&&!document.hidden)passed+=Math.min(now-previous,64)
+previous=now
+let t=Math.min(1,passed/duration)
+let progress=t<.52?t*1.6:.832+.168*(1-(1-(t-.52)/.48)**4.57)
+fan(steps*progress)
+$('.track div').style.transform='scaleX('+t+')'
+if(t<1)requestAnimationFrame(animate);else reveal()
+}
+requestAnimationFrame(animate)}
+
+if(reduced){$('.spin h2').innerHTML='<button class="main" id="play">Запустить веер</button>';$('#play').onclick=play}else play()
+}
+function list(){frame('list');let a=choices(f).sort((i,j)=>sort===2?name(i).localeCompare(name(j),'ru'):(min(i)-min(j))*(sort?-1:1))
+main.innerHTML='<h2>Поездки до '+money(f.budget)+'</h2><p>'+info(f)+' · Дорога и отель</p><div class="row toolbar"><button onclick="home()">Изменить бюджет</button><button class="outline" onclick="filters()">'+icon('filter')+'Фильтры</button><select aria-label="Сортировка" onchange="sort=+this.value;list()">'+['Сначала дешевле','Сначала дороже','По названию'].map((v,i)=>'<option value="'+i+'" '+(sort===i?'selected':'')+'>'+v+'</option>').join('')+'</select></div><div class="grid">'+a.map(tile).join('')+'</div>'+(a.length?'':'<p>Нет подходящих поездок. Измените бюджет или фильтры.</p>')}
+let current
+function detail(i,j=-1){let scrollRoom=document.querySelector(".rooms")?.scrollTop||0;let offset=screen==="detail"&&current?.i===i?scrollY:0;if(screen!=='detail')back=screen==='list'?'list':'home';frame('detail');let hs=hotels(i,f),h=hs.find(v=>v.j===j);current={i,j,f:structuredClone(f)}
+main.innerHTML='<button class="muted" onclick="'+back+'()">'+(back==='list'?'Все поездки':'К настройкам')+'</button><section class="detail">'+stack(i)+'<div><div class="tag">'+country(i)+'</div><h1>'+name(i)+'</h1><p>'+info(f)+'</p><h3>Отели · '+hs.length+' из 10</h3><small>От '+f.rating+'/10 · '+roomsLabel(f)+' · цены для примера</small><div class="rooms">'+hs.map(v=>'<button class="hotel '+(v===h?'active':'')+'" onclick="detail('+i+','+v.j+')"><img alt="" src="'+pics[13+v.j]+'"><div><b>'+v.title+'</b><br><span>★ '+v.rating+' / 10</span><br><small>'+['Стандарт','С завтраком','Люкс с завтраком','Эконом','Две кровати','Балкон','Студия','Комфорт','Полулюкс','Люкс с гостиной'][v.j]+'</small></div><strong class="roomPrice">'+money(v.price)+(v===h?' ✓':'')+'<small>за '+nights(f)+' · '+roomsLabel(f)+'</small><small>'+money(v.price/f.nights/roomCount(f))+' за номер в сутки</small></strong></button>').join('')+'</div><div class="row total"><small>Перелёт туда и обратно ≈ '+money(fare(i,f))+(via[i]?'<br>Прилёт — '+via[i]+', без трансфера':'')+(h?'<br>Проживание · '+roomsLabel(f)+' × '+nights(f)+' · '+money(h.price):'')+'</small><b class="value">'+(h?'Итого '+money(fare(i,f)+h.price):'от '+money(min(i)))+'</b></div><div class="actions">'+(h?'<button class="main" onclick="saveTrip()">'+icon('heart')+(saved.some(s=>same(s,current))?'В избранном':'Сохранить')+'</button>':'<small>Выберите отель</small>')+'<button class="outline" onclick="mode?list():go()">'+(mode?'Все поездки':'Ещё раз')+'</button></div></div></section>';$('.rooms').scrollTop=scrollRoom;scrollTo(0,offset);if(h)promptReview()}
+const same=(a,b)=>a.i===b.i&&a.j===b.j&&info(a.f)===info(b.f)
+function persist(){try{localStorage.kudatrips=JSON.stringify(saved)}catch{}}
+function saveTrip(){if(!saved.some(s=>same(s,current)))saved.unshift(current);persist();detail(current.i,current.j);favorites()}
+function favorites(){modal('Избранное',saved.map(({i,j,f},k)=>{let h=hotels(i,f).find(q=>q.j===j);return '<div class="row"><button class="hotel" onclick="openTrip('+k+')"><img alt="" src="'+photo(i)+'"><div><b>'+name(i)+' · '+h.title+'</b><br><small>'+info(f)+'</small><br><span>'+money(h.price+fare(i,f))+'</span></div></button><button aria-label="Удалить" onclick="removeTrip('+k+')">'+icon('close')+'</button></div>'}).join('')||'<p>Здесь появятся сохранённые поездки. Выберите отель и нажмите «Сохранить».</p>')}
+function openTrip(k){dlg.close();let s=saved[k];f=structuredClone(s.f);detail(s.i,s.j)}
+function removeTrip(k){saved.splice(k,1);persist();if(screen==='detail')detail(current.i,current.j);else $('.tools button:last-child').innerHTML=icon('heart')+'Избранное'+(saved.length?' · '+saved.length:'');favorites()}
+dlg.onclick=e=>{if(e.target===dlg&& !dlg.matches(':hover'))dlg.close()}
+function readTrips(){
+try{
+let rows=JSON.parse(localStorage.kudatrips||'[]')
+if(!Array.isArray(rows))return []
+return rows.filter(row=>{
+if(!row||!Number.isInteger(row.i)||!data[row.i]||!Number.isInteger(row.j))return false
+let x=row.f
+if(!x||!Number.isInteger(x.origin)||!ports[x.origin]||!Number.isInteger(x.budget)||x.budget<15||x.budget>200||![1,2,3,4].includes(x.people)||![2,3,4,5,6,7,10,14].includes(x.nights)||![0,1,2,3].includes(x.month)||![8,8.5,9].includes(x.rating))return false
+return Object.keys(groups).every(k=>Array.isArray(x[k])&&x[k].every(v=>groups[k].includes(v)))&&hotels(row.i,x).some(h=>h.j===row.j)
+}).map(({i,j,f})=>({i,j,f:Object.fromEntries(Object.keys(defaults()).map(k=>[k,f[k]]))}))
+}catch{return []}}
+const reviewBox=$('#review'), survey=$('#survey'),deliver=$('#deliver'),receipt=$('#receipt')
+const formEndpoint=document.querySelector('meta[name=feedback-endpoint]').content.trim()
+const canSend=/^https:\/\/formspree\.io\/f\/[a-z0-9]+$/i.test(formEndpoint)
+let reviewSeen=false,reviewTimer=0
+try{reviewSeen=localStorage.getItem('kutrip.survey1')==='shown'}catch{}
+function promptReview(){
+if(reviewSeen)return
+clearTimeout(reviewTimer)
+function attempt(){
+if(reviewSeen||screen!=='detail'||current.j<0)return
+if(dlg.open||document.hidden){reviewTimer=setTimeout(attempt,1500);return}
+openReview()
+}
+reviewTimer=setTimeout(attempt,4500)
+}
+function openReview(){
+if(reviewBox.open||dlg.open)return
+clearTimeout(reviewTimer)
+reviewSeen=true
+try{localStorage.setItem('kutrip.survey1','shown')}catch{}
+$('#notice').textContent=canSend?'Сообщение получит команда KuTrip через Formspree. Не указывайте данные карт и документов.':'Предпросмотр. Отправка на почту пока не подключена.'
+if(!canSend)deliver.textContent='Скопировать отзыв'
+reviewBox.showModal()
+}
+survey.onsubmit=async e=>{
+e.preventDefault()
+if(deliver.disabled)return
+const data=new FormData(survey)
+const msg=data.get('message').trim()
+if(!msg){receipt.textContent='Напишите сообщение перед отправкой.';$('#opinion').focus();return}
+data.set('message',msg);data.set('name',data.get('name').trim()||'Без имени')
+if(!canSend){
+try{await navigator.clipboard.writeText('KuTrip · '+data.get('name')+'\n'+data.get('message'));receipt.textContent='Сообщение скопировано. Его можно отправить автору вручную.'}
+catch{receipt.textContent='Скопируйте текст вручную. Отзыв не отправлен.'}
+return
+}
+deliver.disabled=true;receipt.textContent='Отправляем…'
+const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),15000)
+try{
+const result=await fetch(formEndpoint,{method:'POST',headers:{Accept:'application/json'},body:data,signal:ctrl.signal,credentials:'omit',referrerPolicy:'origin'})
+if(!result.ok)throw Error()
+const json=await result.json()
+if(json.errors||json.ok===false)throw Error()
+survey.reset();survey.innerHTML='<h2 id="reviewTitle">Спасибо за отзыв!</h2><p>Вы помогаете сделать KuTrip удобнее.</p><button class="main" type="button" onclick="reviewBox.close()">Вернуться к поездке</button>'
+}catch{receipt.textContent='Отправку не удалось подтвердить. Текст сохранён в окне. Попробуйте ещё раз.';deliver.disabled=false}
+finally{clearTimeout(timeout)}
+}
+saved=readTrips()
+home()
+</script></body></html>
