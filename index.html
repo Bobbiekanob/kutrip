@@ -83,6 +83,20 @@ dialog:has(.stay) h2{margin:0;font:700 24px Inter}
 .stay summary{cursor:pointer;color:var(--g);font-weight:600}.services{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.yes:before{content:'✓  '}.no:before{content:'−  '}
 .stay h4{margin:12px 0 0}.stayPay{display:flex;align-items:center;justify-content:space-between;position:sticky;bottom:0;background:#111b26;gap:12px;padding:14px 0;border-top:1px solid #ffffff22;margin-top:12px}.stayPay b{font-size:19px}.stayPay button{min-height:48px}
 @media(max-width:680px){dialog:has(.stay){padding:0 16px}.stayGrid{display:block}.suite img{height:min(65vw,305px)}.grade{margin-top:20px}.stayPay{display:block;padding:9px 0}.stayPay button{width:100%;margin-top:6px;min-height:42px;padding:10px}.services{font-size:13px}.metric{font-size:13px}.place b{font-size:12px}.stayPay small{font-size:12px}}
+.suite,.thumbs button{overflow:hidden;border-radius:14px;position:relative;background:#0c141c}
+.suite{touch-action:pan-y pinch-zoom;user-select:none;aspect-ratio:1.28;cursor:grab}
+.suite img,.thumbs img{position:absolute;width:100%;height:auto;aspect-ratio:4/5;left:0;top:50%;transform:translateY(-50%);pointer-events:none;border-radius:0}
+.suite img{opacity:0;transition:opacity .22s}
+.suite .visibleShot{opacity:1}
+.suite button{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;background:#08121bd1;border-radius:50%;display:grid;place-items:center;left:9px;padding:0;color:white}
+.suite button:last-child{left:auto;right:9px}
+.suite button:hover{background:#10222f}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px}
+.thumbs button{aspect-ratio:1.48;border-radius:9px;border:2px solid transparent;opacity:.72;padding:0}
+.thumbs button[aria-pressed=true]{border-color:#5ce6d0;opacity:1}
+.thumbs button:hover{opacity:1}
+@media(max-width:500px){.suite{aspect-ratio:1.06}.thumbs button{aspect-ratio:1.2}.suite span{font-size:12px;padding:4px 8px;left:8px;bottom:8px}}
+@media(prefers-reduced-motion:reduce){.suite img{transition:none}}
 </style>
 <body><div id="scenery"></div><header></header><main></main><footer><span>Иногда лучшие путешествия начинаются со слов «А давай куда-нибудь?»</span><button onclick="help()">Как это работает?</button><button class="chip" onclick="openReview()">Оставить отзыв</button></footer><dialog></dialog>
 <dialog id="review" aria-labelledby="reviewTitle">
@@ -122,6 +136,41 @@ function sprite(n,room=false){
 let w=room?5:4,h=room?2:3
 return 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" style="background:url(img/'+(room?'hotels':'cities')+'.webp) '+(100*(n%w+.016)/(w-1+.032))+'% '+(100*(Math.floor(n/w)+.016)/(h-1+.032))+'% / '+(100*w/.968)+'% '+(100*h/.968)+'% no-repeat'
 }
+function buildGallery(j,area){
+ const labels=[plans[j]+' · '+area+' м²','Ванная комната',['Бистро','Завтрак в саду','Ресторан','Холл','Семейное кафе','Гостиная','Мини-кухня','Кафе у бассейна','Ресторан','Ресторан'][j],'Вход в отель']
+ const files=['hotels','bath','lounge','entry']
+ const gallery=dlg.querySelector('.album')
+ const stage=gallery.querySelector('.suite')
+ let pos=0,start=null
+ const shot=k=>'<img draggable="false" alt="" src="'+sprite(j,true).replace('hotels.webp',files[k]+'.webp')+'">'
+ stage.innerHTML=files.map((_,k)=>shot(k)).join('')+'<span aria-live="polite"></span><button aria-label="Предыдущий кадр">'+icon('left')+'</button><button aria-label="Следующий кадр">'+icon('right')+'</button>'
+ gallery.querySelector('.thumbs').innerHTML=labels.map((t,k)=>'<button aria-label="'+t+'">'+shot(k)+'</button>').join('')
+ const thumbs=gallery.querySelectorAll('.thumbs button')
+ function show(k){
+ pos=(k+labels.length)%labels.length
+ stage.querySelector('span').textContent=labels[pos]+' · '+(pos+1)+' / 4'
+ stage.querySelectorAll('img').forEach((el,n)=>{el.classList.toggle('visibleShot',n===pos);thumbs[n].setAttribute('aria-pressed',n===pos)})
+ }
+ thumbs.forEach((b,k)=>b.onclick=()=>show(k))
+ stage.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>show(pos+(k?1:-1)))
+ dlg.onkeydown=e=>{
+ if(!gallery.isConnected||!['ArrowLeft','ArrowRight'].includes(e.key))return
+ e.preventDefault();show(pos+(e.key==='ArrowLeft'?-1:1))
+ }
+ stage.onpointerdown=e=>{
+ if(e.target.closest('button')||!e.isPrimary)return
+ start=e;stage.setPointerCapture(e.pointerId)
+ }
+ stage.onpointercancel=()=>start=null
+ stage.onpointerup=e=>{
+ if(!start||start.pointerId!==e.pointerId)return
+ const dx=e.clientX-start.clientX,dy=e.clientY-start.clientY
+ start=null
+ if(Math.abs(dx)>Math.max(32,Math.abs(dy)))show(pos+(dx<0?1:-1))
+ }
+ show(0)
+}
+
 function inspectStay(i,j){
 let v=hotels(i,f).find(a=>a.j===j)
 if(!v)return
@@ -132,15 +181,16 @@ let items=(str,on)=>str.split(',').map(t=>'<span class="'+(on?'yes':'no')+'">'+t
 let stay=money(v.price),night=money(v.price/f.nights/roomCount(f))
 modal(v.title,`<div class="stay">
 <div class="stayGrid">
-<div><div class="suite"><img src="${sprite(j,true)}" alt="Интерьер номера"><span>${plans[j]} · ${area} м²</span></div>
+<div><div class="album" role="group" aria-label="Галерея отеля"><div class="suite"></div><div class="thumbs"></div></div>
 <div class="place">${name(i)} · ${country(i)} <b>${'★'.repeat(stars)}</b></div>
 <small>${hasSea(i)?lineOf(j)+'-я линия · '+beach[j]+' м до моря · ':''}${((i*3+j*7)%29/10+.4).toFixed(1)} км до центра</small>
 <p>${about}</p></div>
 <div><div class="grade"><strong>${v.rating.toFixed(1)}</strong><div><b>Оценки гостей · демо</b><br><small>${n} отзыв${n%100>=11&&n%100<=14?'ов':n%10===1?'':n%10>1&&n%10<5?'а':'ов'} · шкала до 10</small></div></div>
 ${rows}<div class="notes"><b>Плюсы</b><p>${plus}</p><b>Минусы</b><p>${minus}</p></div></div></div>
 <details><summary>Все удобства и услуги</summary><div class="services">${items('Бесплатный Wi-Fi,Ванная в номере,'+yes,true)}</div><h4>Нет в отеле</h4><div class="services">${items(no,false)}</div></details>
-<small>Демо · Отель, оценки и цены вымышлены. Интерьер создан ИИ.</small>
+<small>Демо · Отель, оценки и цены вымышлены. Изображения созданы ИИ.</small>
 <div class="stayPay"><div><b>${stay}</b> · ${roomsLabel(f)} за ${nights(f)}<br><small>${night} за номер в сутки</small></div><button class="main" onclick="exitPanel(()=>detail(${i},${j}))">Выбрать отель</button></div></div>`)
+buildGallery(j,area)
 dlg.scrollTop=0
 }
 
