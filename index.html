@@ -364,6 +364,26 @@ const duration=m=>Math.floor(m/60)+' ч'+(m%60?' '+m%60+' мин':'')
 const tooLong=(r,x)=>x.avoid.includes('Дорога дольше 5 ч в одну сторону')&&r.time>300
 const routeIndex=(i,x)=>x.routeCity===i?x.route:x.avoid.includes('Дорога дольше 5 ч в одну сторону')&&tooLong(routes(i,x)[1],x)?0:1
 const fare=(i,x)=>routes(i,x)[routeIndex(i,x)].price
+const airportCodes='MOW LED KZN SVX OVB KUF UFA AER GRV MSQ ALA NQZ TAS SKD DYU EVN TBS BAK FRU KJA IKT VVO PEE OMS TJM CEK GOJ KGD MCX VOG KRR OGZ MRV KHV SGC REN RTW LWN BUS KUT LBD BHK UGC AYT BQT GNA SCO IST'.split(' ')
+async function checkFlight(i,btn){
+ const x=structuredClone(f),dest=airPort(i),target=airportCodes[[...ports,...hubs].findIndex(p=>p[0]===dest)],now=new Date(),month=[3,6,9,12][x.month]
+ const ym=(now.getFullYear()+(month<=now.getMonth()?1:0))+'-'+String(month).padStart(2,'0')
+ const output=btn.nextElementSibling
+ btn.disabled=true;output.textContent='Ищем цены…'
+ try{
+ const query=new URLSearchParams({origin:airportCodes[x.origin],destination:target,month:ym})
+ const res=await fetch('https://kutrip-api.zhvgzhvg73.workers.dev/flights?'+query,{credentials:'omit',signal:AbortSignal.timeout(13000)})
+ if(!res.ok)throw Error()
+ const {flights}=await res.json()
+ const day=t=>Date.parse(t.slice(0,10))
+ const candidates=flights.filter(v=>Date.parse(v.out)>Date.now()&&day(v.back)>day(v.out)&&v.rub>0)
+ const duration=v=>(day(v.back)-day(v.out))/86400000
+ const v=candidates.find(v=>duration(v)===x.nights)||candidates[0]
+ if(!v){output.textContent='В базе Авиасейлс нет цен на этот месяц.';return}
+ const date=t=>t.slice(0,10).split('-').reverse().join('.')
+ output.textContent=origin(x)+' → '+dest+' → '+origin(x)+' · '+date(v.out)+' — '+date(v.back)+' · '+money(v.rub/1000,x)+' за одного туда и обратно. '+(duration(v)!==x.nights?'Пример на другой срок. ':'')+'Из недавних поисков Авиасейлс. Цена может измениться и не включена в расчёт.'
+ }catch{output.textContent='Не удалось получить цены. Попробуйте позже.'}finally{btn.disabled=false}
+}
 function compareRoutes(i,hs,h){
 let a=routes(i,f),active=routeIndex(i,f),room=(h||hs[0]).price
 return '<section class="ways"><h3>Как добраться</h3><small>Оценка стоимости туда и обратно за всех · время в одну сторону</small><div class="routeGrid">'+a.map((r,j)=>{
@@ -699,7 +719,7 @@ function detail(i,j=-1){let scrollRoom=document.querySelector(".rooms")?.scrollT
 if(!hs.length){
  main.innerHTML='<button class="muted" onclick="home()">К настройкам</button><section class="detail">'+stack(i)+'<div><h1>'+name(i)+'</h1>'+guideButton(i)+'<p>Для сохранённых условий нет предложения. Ниже все варианты без фильтров.</p><div class="rooms">'+directory(i)+'</div></div></section>';remember();return
 }
-main.innerHTML='<button class="muted" onclick="backTo('+(back==='spin'?'home':back)+')">'+(back==='list'?'Все поездки':back==='spin'?'К открыткам':'К настройкам')+'</button><section class="detail">'+stack(i)+'<div><div class="tag">'+country(i)+'</div><h1>'+name(i)+'</h1><p>'+info(f)+'</p><div class="tripLinks">'+guideButton(i)+tripShareButton(i)+'</div>'+compareRoutes(i,hs,h)+'<h3>Где остановиться · '+hs.length+'</h3><small>Островок · цены от 31.12.2026 без дат. Проверьте стоимость и наличие на даты поездки.</small><div class="rooms">'+hs.map(v=>lodgingRow(i,v,h)).join('')+'</div><div class="row total"><small>Дорога туда и обратно ≈ '+money(fare(i,f))+(via[i]?'<br>Прилёт — '+via[i]+', без трансфера':'')+(h?'<br>Проживание · '+roomsLabel(f)+' × '+nights(f)+' · '+money(h.price):'')+'</small><b class="value">'+(h?'Итого ≈ '+money(fare(i,f)+h.price):'от '+money(min(i)))+'</b></div><div class="actions">'+(h?'<button class="main" onclick="saveTrip()">'+icon('heart')+(saved.some(s=>same(s,current))?'В избранном':'Сохранить')+'</button>':'<small>Нажмите на вариант, чтобы узнать подробности</small>')+'<button class="outline" onclick="mode?list():go()">'+(mode?'Все поездки':'Ещё раз')+'</button></div></div></section>';$('.rooms').scrollTop=scrollRoom;scrollTo(0,offset);remember();if(h&&!restoring)promptReview()}
+main.innerHTML='<button class="muted" onclick="backTo('+(back==='spin'?'home':back)+')">'+(back==='list'?'Все поездки':back==='spin'?'К открыткам':'К настройкам')+'</button><section class="detail">'+stack(i)+'<div><div class="tag">'+country(i)+'</div><h1>'+name(i)+'</h1><p>'+info(f)+'</p><div class="tripLinks">'+guideButton(i)+tripShareButton(i)+'</div>'+compareRoutes(i,hs,h)+'<p><button class="chip" onclick="checkFlight('+i+',this)">Проверить цены Авиасейлс</button><small role="status" style="display:block;margin-top:8px;line-height:1.55"></small></p><h3>Где остановиться · '+hs.length+'</h3><small>Островок · цены от 31.12.2026 без дат. Проверьте стоимость и наличие на даты поездки.</small><div class="rooms">'+hs.map(v=>lodgingRow(i,v,h)).join('')+'</div><div class="row total"><small>Дорога туда и обратно ≈ '+money(fare(i,f))+(via[i]?'<br>Прилёт — '+via[i]+', без трансфера':'')+(h?'<br>Проживание · '+roomsLabel(f)+' × '+nights(f)+' · '+money(h.price):'')+'</small><b class="value">'+(h?'Итого ≈ '+money(fare(i,f)+h.price):'от '+money(min(i)))+'</b></div><div class="actions">'+(h?'<button class="main" onclick="saveTrip()">'+icon('heart')+(saved.some(s=>same(s,current))?'В избранном':'Сохранить')+'</button>':'<small>Нажмите на вариант, чтобы узнать подробности</small>')+'<button class="outline" onclick="mode?list():go()">'+(mode?'Все поездки':'Ещё раз')+'</button></div></div></section>';$('.rooms').scrollTop=scrollRoom;scrollTo(0,offset);remember();if(h&&!restoring)promptReview()}
 const same=(a,b)=>a.i===b.i&&a.j===b.j&&info(a.f)===info(b.f)&&routeIndex(a.i,a.f)===routeIndex(b.i,b.f)
 function persist(){try{localStorage.kudatrips=JSON.stringify(saved)}catch{}}
 function saveTrip(){if(!saved.some(s=>same(s,current))){saved.unshift(current);stats.event('favorite_add',{Город:name(current.i)})}persist();detail(current.i,current.j);favorites()}
