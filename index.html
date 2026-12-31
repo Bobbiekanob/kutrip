@@ -138,7 +138,31 @@ dialog:has(.guide) h2{margin:0;font:650 18px Inter}
 .guideFoot{position:sticky;bottom:0;background:#131b25;border-top:1px solid #ffffff1a;padding:12px 0}
 .guideFoot button{width:100%;padding:13px}
 @media(max-width:540px){dialog:has(.guide){padding:0 15px}.guideHero img{width:21%}.guideHero{gap:10px;padding:9px}.guideHero h3{font-size:clamp(16px,4.6vw,22px)}.dishes{grid-template-columns:1fr}.spin .guideLink{padding:10px 12px;font-size:14px}.stops a{grid-template-columns:22px 1fr 14px;gap:6px}.detail .guideLink{width:100%}}
-</style>
+.sendTrip{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 15px Inter;color:var(--g);padding:12px 17px;border-radius:32px;border:1px solid #65dcc863;background:#56ddc810}
+.sendTrip svg{width:20px;height:20px}
+.sendTrip:hover{background:#5ad8c416}
+.spin .sendTrip{margin:5px}
+.spin:not(.done) .sendTrip{display:none}
+.tripLinks{display:flex;align-items:center;gap:10px;margin:12px 0}
+.detail .tripLinks .guideLink{width:auto;margin:0}
+dialog:has(.sharePanel){width:min(800px,95vw);padding:0 22px 22px}
+dialog:has(.sharePanel)>.row{position:sticky;top:0;padding:16px 0;background:#131b25;z-index:2}
+dialog:has(.sharePanel) h2{margin:0;font:700 21px Inter}
+.sharePanel{display:grid;grid-template-columns:1.04fr 1fr;gap:24px;align-items:center;font:500 15px Inter}
+.art{border-radius:16px;overflow:hidden;text-align:center;background:#0c1926;color:#75e8d5;display:grid;align-items:center;aspect-ratio:1080/1240;width:100%}
+.art canvas{width:100%;display:block}
+.sendActions{display:grid;gap:10px;min-width:0}
+.sendActions [hidden],.sendStatus:empty{display:none}
+.sendActions button,.directLinks a{padding:13px;font:600 15px Inter;min-height:44px;width:100%}
+.sendActions small{line-height:1.45;font-size:13px}
+.sendActions h3{font:650 16px Inter;border-top:1px solid var(--b);padding-top:18px;margin:7px 0 2px}
+.directLinks{display:flex;gap:8px}
+.directLinks a{color:#86cfff;background:#349bea21;border-radius:24px;text-align:center;text-decoration:none}
+.directLinks a+a{color:#87ebba;background:#56ddad1a}
+.directLinks a:hover{filter:brightness(1.25)}
+.sendStatus{color:var(--g);text-align:center}
+.sendStatus input{width:100%}
+@media(max-width:640px){.sharePanel{display:flex;flex-direction:column;gap:14px}.art{width:min(100%,36dvh)}.sendActions{width:100%;gap:8px}.sendActions h3{padding-top:12px}.sendActions button,.directLinks a{padding:11px 6px;font-size:14px}.tripLinks{gap:6px}.detail .tripLinks button{flex:1;white-space:nowrap;font-size:clamp(11px,3.55vw,15px);padding:12px 4px;gap:4px}.tripLinks svg{width:17px}.spin.done #skip,.spin.done .outline:last-child{display:flex;margin:6px auto}.spin.done .guideLink,.spin.done .sendTrip{padding:10px;font-size:13px;margin:4px}}</style>
 <body><div id="scenery"></div><header></header><main></main><footer><span>Иногда лучшие путешествия начинаются со слов «А давай куда-нибудь?»</span><button onclick="help()">Как это работает?</button><button class="chip" onclick="openReview()">Оставить отзыв</button><button onclick="stats.settings()">Настройки аналитики</button></footer>
 <aside id="privacy" hidden aria-label="Настройки аналитики"><b>Разрешить аналитику?</b><br>С вашего согласия Яндекс Метрика использует cookie и собирает данные об устройстве, просмотрах и выборе поездок. Без записи экрана и текста отзывов. Решение можно изменить внизу страницы. <a href="https://yandex.ru/legal/confidential/" target="_blank" rel="noopener noreferrer">Политика Яндекса</a><div><button id="rejectMetrics" onclick="stats.choose(false)">Отклонить</button><button id="acceptMetrics" onclick="stats.choose(true)">Разрешить</button></div></aside><dialog></dialog>
 <dialog id="review" aria-labelledby="reviewTitle">
@@ -393,6 +417,129 @@ const cityNotes=new Map([
 ])
 
 const compass='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M16.5 7.5 14 14l-6.5 2.5L10 10Z"/></svg>'
+const kuBase='https://bobbiekanob.github.io/kutrip/'
+function tripShareButton(i){
+ return '<button class="sendTrip" onclick="openPostcard('+i+')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="12" r="3"/><path d="M8.6 10.5 15.4 6.5M8.6 13.5l6.8 4"/></svg>Поделиться</button>'
+}
+function shareData(i,x,j){
+ const rooms=hotels(i,x),h=rooms.find(a=>a.j===j),r=routeIndex(i,x)
+ const sum=fare(i,x)+(h||rooms[0]).price
+ const cost=(h?'≈ ':'от ')+money(sum,x)
+ const code=[x.origin,x.month,x.people,x.children,x.nights,x.currency,r,h?h.j+1:0,x.rating*10,x.coast].join('-')
+ const link=kuBase+'s/'+i+'.html?t='+code
+ const text='Мне выпал город '+name(i)+'! ✈️\n'+origin(x)+' → '+name(i)+' · '+months[x.month]+' · '+guests(x)+' · '+nights(x)+'\nДорога и проживание '+cost+(h?' · «'+h.title+'»':'')+'\nА куда занесёт тебя?'
+ return {i,x,h,cost,text,link}
+}
+function receiveTrip(){
+ const m=location.hash.match(/^#trip=(\d{1,2})-(\d{1,2})-([0-3])-([1-4])-([0-4])-(2|3|4|5|6|7|10|14)-(RUB|USD|BYN)-([01])-(\d|10)-(80|85|90)-([0-3])$/)
+ if(!m)return
+ let [,id,o,month,p,c,n,currency,r,h,rating,coast]=m,i=+id
+ if(!data[i]||!ports[+o])return
+ const x={...defaults(),budget:200,origin:+o,month:+month,people:+p,children:+c,nights:+n,currency,routeCity:i,route:+r,rating:+rating/10,coast:+coast,topics:+coast?[0]:[]}
+ if(origin(x)===name(i)||origin(x)===via[i])return
+ const hs=hotels(i,x)
+ if(!hs.length||(+h&&!hs.some(a=>a.j===+h-1)))return
+ history.replaceState(history.state,'',location.pathname)
+ f=x;restoring=true
+ try{detail(i,+h-1)}finally{restoring=false}
+ history.pushState(stateNow(),'')
+}
+async function paintPostcard(i,d){
+ const image=new Image()
+ image.src=i>=24?'img/cities.webp':i===0?pics[11]:photo(i)
+ await Promise.all([image.decode(),document.fonts.load('700 36px Inter','Поездка'),document.fonts.load('500 30px Inter','Дорога'),document.fonts.load('700 40px Inter','KuTrip')])
+ const canvas=document.createElement('canvas'),W=canvas.width=1080,H=canvas.height=d?1240:570,ctx=canvas.getContext('2d')
+ const white='#fffaf1',mint='#72f0d7'
+ function box(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+ function print(t,x,y,size,color=white,width=946,weight=700){
+  ctx.fillStyle=color;ctx.font=weight+' '+size+'px Inter, Arial'
+  if(ctx.measureText(t).width>width)ctx.font=weight+' '+Math.floor(size*width/ctx.measureText(t).width)+'px Inter, Arial'
+  ctx.fillText(t,x,y)
+ }
+ let w=image.naturalWidth,h=image.naturalHeight,sx=0,sy=0
+ if(i>=24){w/=4;h/=3;sx=(i-24)%4*w+4;sy=Math.floor((i-24)/4)*h+4;w-=8;h-=8}
+ const height=d?824:H,scale=Math.max(W/w,height/h)
+ ctx.fillStyle='#0c1926';ctx.fillRect(0,0,W,H)
+ ctx.drawImage(image,sx+(w-W/scale)/2,sy+(h-height/scale)/2,W/scale,height/scale,0,0,W,height)
+ let g=ctx.createLinearGradient(0,0,0,height)
+ g.addColorStop(0,'#06101cb5');g.addColorStop(.32,'#06101c08');g.addColorStop(.56,'#06101c40');g.addColorStop(1,d?'#0c1926':'#08121bea')
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,height)
+ ctx.save();ctx.translate(59,50);ctx.scale(2.2,2.2);ctx.fillStyle=mint;ctx.fill(new Path2D('M0 0H6V10L16 0H24L12 12L24 24H16L6 14V24H0Z'));ctx.restore()
+ print('KuTrip',126,95,52)
+ ctx.save();ctx.translate(939,112);ctx.rotate(.2);ctx.strokeStyle=white;ctx.lineWidth=3
+ for(const radius of [64,73]){ctx.beginPath();ctx.arc(0,0,radius,0,2*Math.PI);ctx.stroke()}
+ ctx.fillStyle=white;ctx.fill(new Path2D('M-42 2L38 -37L14 44L-2 14L-42 2ZM-2 14L38 -37L-9 10Z'));ctx.restore()
+ print(country(i).toUpperCase(),60,height-167,32,mint)
+ print(name(i),55,height-55,112)
+ if(d){
+  const {x,cost,h}=d
+  print(origin(x)+' → '+name(i),60,861,39)
+  print(months[x.month]+'   ·   '+guests(x)+'   ·   '+nights(x),60,919,34,'#c7d6df',950,500)
+  ctx.strokeStyle='#68818c';ctx.lineWidth=2;ctx.setLineDash([9,11]);ctx.beginPath();ctx.moveTo(60,960);ctx.lineTo(1020,960);ctx.stroke()
+  print('Дорога и проживание'+(h?'   ·   '+h.title:''),60,1020,32,white,950,500)
+  print(cost,56,1110,81,mint)
+  box(0,1150,W,90,0,'#132b38')
+  print('bobbiekanob.github.io/kutrip/',60,1208,32,white,530)
+  print('Куда тебя занесёт?',685,1207,32,mint,335)
+ }
+ return canvas
+}
+
+async function openPostcard(i){
+ const d=shareData(i,structuredClone(f),screen==='detail'?current.j:-1)
+ const {link,text,cost}=d
+ const telegram='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(text)
+ const whatsapp='https://wa.me/?text='+encodeURIComponent(text+'\n'+link)
+ modal('Поделиться поездкой',`<section class="sharePanel">
+ <div class="art" aria-live="polite">Готовим открытку…</div>
+ <div class="sendActions">
+ <button class="main sendFile" disabled>Отправить открытку</button>
+ <button class="outline downloadCard" disabled>Скачать открытку</button>
+ <small class="sendHint">Сохраните картинку, чтобы прикрепить её к сообщению.</small>
+ <h3>Отправить ссылку и цену</h3>
+ <div class="directLinks"><a href="${telegram}" target="_blank" rel="noopener noreferrer">Telegram</a><a href="${whatsapp}" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
+ <button class="outline copyTrip">Скопировать ссылку</button>
+ <small class="sendStatus" role="status"></small>
+ </div></section>`)
+ dlg.scrollTop=0
+ const panel=$('.sharePanel'),art=$('.art'),send=$('.sendFile'),download=$('.downloadCard'),hint=$('.sendHint'),notice=$('.sendStatus')
+ const record=via=>stats.event('share_action',{Город:name(i),Способ:via})
+ stats.event('share_open',{Город:name(i)})
+ for(const a of panel.querySelectorAll('a'))a.onclick=()=>record(a.textContent)
+ $('.copyTrip').onclick=async()=>{
+  try{await navigator.clipboard.writeText(link);notice.textContent='Ссылка скопирована';record('Ссылка')}
+  catch{notice.textContent='Скопируйте ссылку вручную';let el=document.createElement('input');el.readOnly=true;el.value=link;el.setAttribute('aria-label','Ссылка на поездку');notice.append(el);el.select()}
+ }
+ const native=typeof navigator.share==='function'
+ if(!native)send.hidden=true
+ try{
+  const c=await paintPostcard(i,d)
+  if(!panel.isConnected||!dlg.open)return
+  const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.94))
+  if(!blob||!panel.isConnected||!dlg.open)throw Error()
+  c.setAttribute('role','img');c.setAttribute('aria-label',text)
+  art.replaceChildren(c)
+  let file=new File([blob],'KuTrip-'+name(i)+'.jpg',{type:blob.type})
+  download.disabled=false
+  download.onclick=()=>{
+   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name
+   panel.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);record('Скачать')
+  }
+  if(native){
+   let payload={files:[file],text:text+'\n'+link}
+   if(!navigator.canShare?.(payload))payload=navigator.canShare?.({files:[file]})?{files:[file]}:{text,url:link}
+   send.textContent=payload.files?'Отправить открытку':'Другие приложения'
+   hint.textContent=payload.files?'Выберите мессенджер. Если он не добавит подпись, скопируйте ссылку отдельно.':'Для отправки картинки скачайте её и прикрепите к сообщению.'
+   send.disabled=false
+   send.onclick=async()=>{try{await navigator.share(payload);record('Меню устройства')}catch(e){if(e.name!=='AbortError')notice.textContent='Не удалось открыть меню. Скачайте открытку и отправьте её файлом.'}}
+  }else download.className='main downloadCard'
+ }catch{
+  art.textContent=name(i)+' · '+cost
+  hint.textContent='Не удалось создать изображение. Можно отправить ссылку.'
+  send.hidden=download.hidden=true
+ }
+}
+
 function guideButton(i){
  return '<button class="guideLink" onclick="openGuide('+i+')">'+compass+'Гид по городу</button>'
 }
@@ -447,7 +594,7 @@ if(!mode)last=winner
 chosen=winner;frame('spin');remember();let token=run
 let end=()=>{if(token===run){resultShown();mode?list():enterCity(winner)}}
 let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-main.innerHTML='<section class="spin"><div class="tag">'+(mode?'В пределах бюджета':'Путешествие вслепую')+'</div><h2 aria-live="polite">'+(mode?'Сравниваем поездки…':'Куда отправимся?')+'</h2><div class="window"><div class="band"></div><div class="lens"></div></div><div class="track"><div></div></div><button class="outline" id="skip">Показать сразу</button>'+guideButton(winner)+'</section>'
+main.innerHTML='<section class="spin"><div class="tag">'+(mode?'В пределах бюджета':'Путешествие вслепую')+'</div><h2 aria-live="polite">'+(mode?'Сравниваем поездки…':'Куда отправимся?')+'</h2><div class="window"><div class="band"></div><div class="lens"></div></div><div class="track"><div></div></div><button class="outline" id="skip">Показать сразу</button>'+guideButton(winner)+tripShareButton(winner)+'</section>'
 $('#skip').onclick=end
 let steps=a.length===1?0:mode?12:26,band=$('.band'),cells=[]
 for(let j=-5;j<=steps+5;j++){
@@ -477,7 +624,7 @@ if(token!==run||$('.spin').classList.contains('done'))return
 resultShown();$('.spin').classList.add('done')
 $('.spin h2').textContent=(mode?'Лучшая цена · ':'')+name(winner)+' · от '+money(min(winner))
 $('#skip').textContent=mode?'Сравнить поездки':'Посмотреть отели'
-if(steps){let again=document.createElement('button');again.className='outline';again.textContent='Повторить анимацию';again.onclick=()=>{stats.event('animation_replay');again.remove();$('.spin').classList.remove('done');$('#skip').textContent='Показать сразу';fan(0);play()};$('.spin .guideLink').after(again)}}
+if(steps){let again=document.createElement('button');again.className='outline';again.textContent='Повторить анимацию';again.onclick=()=>{stats.event('animation_replay');again.remove();$('.spin').classList.remove('done');$('#skip').textContent='Показать сразу';fan(0);play()};$('.spin .sendTrip').after(again)}}
 if(!steps||restoring){fan(steps);reveal();return}
 function play(){
 let duration=mode?3600:6800
@@ -501,7 +648,7 @@ function list(){resetRoute(f);frame('list');let a=choices(f).sort((i,j)=>sort===
 main.innerHTML='<h2>Поездки до '+money(f.budget)+'</h2><p>'+info(f)+' · Дорога и отель</p><div class="row toolbar"><button onclick="home()">Изменить бюджет</button><button class="outline" onclick="filters()">'+icon('filter')+'Фильтры</button><select aria-label="Сортировка" onchange="sort=+this.value;list()">'+['Сначала дешевле','Сначала дороже','По названию'].map((v,i)=>'<option value="'+i+'" '+(sort===i?'selected':'')+'>'+v+'</option>').join('')+'</select></div><div class="grid">'+a.map(tile).join('')+'</div>'+(a.length?'':'<p>Нет подходящих поездок. Измените бюджет или фильтры.</p>');remember()}
 let current
 function detail(i,j=-1){let scrollRoom=document.querySelector(".rooms")?.scrollTop||0;let offset=screen==="detail"&&current?.i===i?scrollY:0;if(screen!=='detail')back=screen==='list'?'list':screen==='spin'?'spin':'home';frame('detail');let hs=hotels(i,f),h=hs.find(v=>v.j===j);current={i,j,f:structuredClone(f)}
-main.innerHTML='<button class="muted" onclick="backTo('+(back==='spin'?'home':back)+')">'+(back==='list'?'Все поездки':back==='spin'?'К открыткам':'К настройкам')+'</button><section class="detail">'+stack(i)+'<div><div class="tag">'+country(i)+'</div><h1>'+name(i)+'</h1><p>'+info(f)+'</p>'+guideButton(i)+compareRoutes(i,hs,h)+'<h3>Отели · '+hs.length+' из 10</h3><small>От '+f.rating+'/10 · '+roomsLabel(f)+'</small><div class="rooms">'+hs.map(v=>'<button class="hotel '+(v===h?'active':'')+'" onclick="inspectStay('+i+','+v.j+')"><img alt="" src="'+sprite(v.j,true)+'"><div><b>'+v.title+'</b><br><span>★ '+v.rating+' / 10</span><br><small>'+['Стандарт','С завтраком','Люкс с завтраком','Эконом','Две кровати','Балкон','Студия','Комфорт','Полулюкс','Люкс с гостиной'][v.j]+'</small>'+(hasSea(i)?'<small class="meta">'+lineOf(v.j)+'-я линия · '+beach[v.j]+' м до моря</small>':'')+'</div><strong class="roomPrice">'+money(v.price)+(v===h?' ✓':'')+'<small>за '+nights(f)+' · '+roomsLabel(f)+'</small><small>'+money(v.price/f.nights/roomCount(f))+' за номер в сутки</small></strong></button>').join('')+'</div><div class="row total"><small>Дорога туда и обратно ≈ '+money(fare(i,f))+(via[i]?'<br>Прилёт — '+via[i]+', без трансфера':'')+(h?'<br>Проживание · '+roomsLabel(f)+' × '+nights(f)+' · '+money(h.price):'')+'</small><b class="value">'+(h?'Итого '+money(fare(i,f)+h.price):'от '+money(min(i)))+'</b></div><div class="actions">'+(h?'<button class="main" onclick="saveTrip()">'+icon('heart')+(saved.some(s=>same(s,current))?'В избранном':'Сохранить')+'</button>':'<small>Нажмите на отель, чтобы узнать подробности</small>')+'<button class="outline" onclick="mode?list():go()">'+(mode?'Все поездки':'Ещё раз')+'</button></div></div></section>';$('.rooms').scrollTop=scrollRoom;scrollTo(0,offset);remember();if(h&&!restoring)promptReview()}
+main.innerHTML='<button class="muted" onclick="backTo('+(back==='spin'?'home':back)+')">'+(back==='list'?'Все поездки':back==='spin'?'К открыткам':'К настройкам')+'</button><section class="detail">'+stack(i)+'<div><div class="tag">'+country(i)+'</div><h1>'+name(i)+'</h1><p>'+info(f)+'</p><div class="tripLinks">'+guideButton(i)+tripShareButton(i)+'</div>'+compareRoutes(i,hs,h)+'<h3>Отели · '+hs.length+' из 10</h3><small>От '+f.rating+'/10 · '+roomsLabel(f)+'</small><div class="rooms">'+hs.map(v=>'<button class="hotel '+(v===h?'active':'')+'" onclick="inspectStay('+i+','+v.j+')"><img alt="" src="'+sprite(v.j,true)+'"><div><b>'+v.title+'</b><br><span>★ '+v.rating+' / 10</span><br><small>'+['Стандарт','С завтраком','Люкс с завтраком','Эконом','Две кровати','Балкон','Студия','Комфорт','Полулюкс','Люкс с гостиной'][v.j]+'</small>'+(hasSea(i)?'<small class="meta">'+lineOf(v.j)+'-я линия · '+beach[v.j]+' м до моря</small>':'')+'</div><strong class="roomPrice">'+money(v.price)+(v===h?' ✓':'')+'<small>за '+nights(f)+' · '+roomsLabel(f)+'</small><small>'+money(v.price/f.nights/roomCount(f))+' за номер в сутки</small></strong></button>').join('')+'</div><div class="row total"><small>Дорога туда и обратно ≈ '+money(fare(i,f))+(via[i]?'<br>Прилёт — '+via[i]+', без трансфера':'')+(h?'<br>Проживание · '+roomsLabel(f)+' × '+nights(f)+' · '+money(h.price):'')+'</small><b class="value">'+(h?'Итого '+money(fare(i,f)+h.price):'от '+money(min(i)))+'</b></div><div class="actions">'+(h?'<button class="main" onclick="saveTrip()">'+icon('heart')+(saved.some(s=>same(s,current))?'В избранном':'Сохранить')+'</button>':'<small>Нажмите на отель, чтобы узнать подробности</small>')+'<button class="outline" onclick="mode?list():go()">'+(mode?'Все поездки':'Ещё раз')+'</button></div></div></section>';$('.rooms').scrollTop=scrollRoom;scrollTo(0,offset);remember();if(h&&!restoring)promptReview()}
 const same=(a,b)=>a.i===b.i&&a.j===b.j&&info(a.f)===info(b.f)&&routeIndex(a.i,a.f)===routeIndex(b.i,b.f)
 function persist(){try{localStorage.kudatrips=JSON.stringify(saved)}catch{}}
 function saveTrip(){if(!saved.some(s=>same(s,current))){saved.unshift(current);stats.event('favorite_add',{Город:name(current.i)})}persist();detail(current.i,current.j);favorites()}
@@ -682,5 +829,6 @@ const stats=(()=>{
 
 saved=readTrips()
 home()
+receiveTrip()
 stats.boot()
 </script></body></html>
