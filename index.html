@@ -187,6 +187,15 @@ dialog:has(.drawList) h2{margin:0;font:700 23px Inter}
 .realStay>b,dialog a,.rooms a{color:var(--g)}
 .realStay a,dialog a,.rooms a{text-decoration:underline;text-underline-offset:4px}
 @media(max-width:520px){.rooms .hotel.realRow{grid-template-columns:1fr;gap:6px}.rooms .hotel.realRow .roomPrice{text-align:left}.realRow .roomPrice small{display:inline-block;margin-right:8px;margin-left:4px}}
+.dateMode,.datePair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dateMode{background:#081420;border-radius:22px;margin:17px 0 12px;padding:4px}
+.dateMode button{font:600 14px Inter,sans-serif;border-radius:20px;padding:11px 3px;color:#c7d6df}
+.dateMode [aria-pressed=true]{background:var(--g);color:#082129}
+.datePair label{font-size:13px;color:#c5cfda}
+.datePair input{display:block;color-scheme:dark;font:500 15px Inter,sans-serif;box-sizing:border-box;min-width:0;width:100%;margin:6px 0 8px;padding:10px 6px;border-radius:12px;border:1px solid #ffffff38;background:#0e1925;color:white;min-height:44px}
+#dateNote,.lookup{color:var(--g)}.settings.exact{grid-template-columns:repeat(2,minmax(0,1fr))}.settings label[hidden]{display:none}
+.lookup{display:inline-block;margin-top:8px;font-size:15px;text-underline-offset:4px}
+.departure{flex-wrap:wrap}
 </style>
 <body><div id="scenery"></div><header></header><main></main><footer><span>Иногда лучшие путешествия начинаются со слов «А давай куда-нибудь?»</span><button onclick="help()">Как это работает?</button><button class="chip" onclick="openReview()">Оставить отзыв</button><button onclick="stats.settings()">Настройки аналитики</button></footer>
 <aside id="privacy" hidden aria-label="Настройки аналитики"><b>Разрешить аналитику?</b><br>С вашего согласия Яндекс Метрика использует cookie и собирает данные об устройстве, просмотрах и выборе поездок. Без записи экрана и текста отзывов. Решение можно изменить внизу страницы. <a href="https://yandex.ru/legal/confidential/" target="_blank" rel="noopener noreferrer">Политика Яндекса</a><div><button id="rejectMetrics" onclick="stats.choose(false)">Отклонить</button><button id="acceptMetrics" onclick="stats.choose(true)">Разрешить</button></div></aside><dialog></dialog>
@@ -238,7 +247,7 @@ function score(v){return v.rating?'★ '+v.rating+' / 10'+(v.count?' · оцен
 function inspectStay(i,j){
 const v=hotels(i,f).find(h=>h.j===j)
 if(!v)return
-modal(v.title,'<div class="stay realStay"><b>'+score(v)+'</b><p>'+v.address+'</p>'+(v.beach?'<p>'+v.beach+'</p>':'')+(v.services?'<h4>Удобства</h4><p>'+v.services+'</p>':'')+'<h4>Стоимость проживания</h4><p>от '+money(v.rub/1000)+' за номер в сутки · '+roomsLabel(f)+' × '+nights(f)+'</p><small>Ориентир по данным Островка на 31.12.2026 без выбора дат. Уточните размещение гостей, итоговую цену и наличие номеров у партнёра.</small><p><a target="_blank" rel="noopener noreferrer" href="'+v.url+'">Фото, отзывы и цены на Островке ↗</a></p><div class="stayPay"><b>≈ '+money(v.price)+'</b><button class="main" onclick="exitPanel(()=>{updateDraw('+i+','+j+');detail('+i+','+j+')})">Выбрать отель</button></div></div>')
+modal(v.title,'<div class="stay realStay"><b>'+score(v)+'</b><p>'+v.address+'</p>'+(v.beach?'<p>'+v.beach+'</p>':'')+(v.services?'<h4>Удобства</h4><p>'+v.services+'</p>':'')+'<h4>Стоимость проживания</h4><p>от '+money(v.rub/1000)+' за номер в сутки · '+roomsLabel(f)+' × '+nights(f)+'</p><small>Ориентир по данным Островка на 31.12.2026 без выбора дат. Если едут дети, добавьте их возраст на Островке. Уточните размещение гостей, итоговую цену и наличие номеров у партнёра.</small><p><a target="_blank" rel="noopener noreferrer" href="'+stayLink(v,f)+'">'+(f.start&&f.start>=localDay()?'Проверить цену на '+dateLabel(f):'Фото, отзывы и цены')+' на Островке ↗</a></p><div class="stayPay"><b>≈ '+money(v.price)+'</b><button class="main" onclick="exitPanel(()=>{updateDraw('+i+','+j+');detail('+i+','+j+')})">Выбрать отель</button></div></div>')
 stats.event('hotel_open',{Город:name(i),Отель:v.title})
 $('.stayPay button').addEventListener('click',()=>stats.event('hotel_select',{Город:name(i),Отель:v.title}))
 dlg.scrollTop=0
@@ -318,7 +327,7 @@ const hubs=[['Гюмри',41,44],['Батуми',42,42],['Кутаиси',42,43]
 hubs.push(['Брест',52,24],['Гродно',54,24],['Актау',44,51],['Стамбул',41,29])
 const photo=i=>i>=24?sprite(i-24):pics[i>=11?i+12:i]
 const order=[3,5,23,7,6,8,4,9,10,2,1,0,14,12,17,21,11,15,19,22,13,16,18,20,32,25,29,27,31,24,30,26,33,28,34,35],country=i=>i===9?'Россия · Чечня':countries[data[i][1]],name=i=>data[i][0]
-const defaults=()=>({origin:0,budget:80,people:2,children:0,currency:"RUB",topics:[],coast:0,routeCity:-1,route:1,nights:5,month:1,rating:8,only:[],been:[],skip:[],avoid:[]})
+const defaults=()=>({origin:0,budget:80,people:2,children:0,currency:"RUB",topics:[],coast:0,routeCity:-1,route:1,nights:5,start:'',month:1,rating:8,only:[],been:[],skip:[],avoid:[]})
 let f=defaults(),draft,mode=0,screen='home',last=-1,run=0,sort=0,back='home',saved=[]
 
 // Keep the original month IDs 0–3 for saved trips and shared links.
@@ -373,19 +382,21 @@ const fare=(i,x)=>routes(i,x)[routeIndex(i,x)].price
 const airportCodes='MOW LED KZN SVX OVB KUF UFA AER GRV MSQ ALA NQZ TAS SKD DYU EVN TBS BAK FRU KJA IKT VVO PEE OMS TJM CEK GOJ KGD MCX VOG KRR OGZ MRV KHV SGC REN RTW LWN BUS KUT LBD BHK UGC AYT BQT GNA SCO IST'.split(' ')
 async function checkFlight(i,btn){
  const x=structuredClone(f),dest=airPort(i),target=airportCodes[[...ports,...hubs].findIndex(p=>p[0]===dest)],now=new Date(),month=monthNumbers[x.month]
- const ym=(now.getFullYear()+(month<=now.getMonth()?1:0))+'-'+String(month).padStart(2,'0')
+ const ym=x.start?x.start.slice(0,7):(now.getFullYear()+(month<=now.getMonth()?1:0))+'-'+String(month).padStart(2,'0')
  const output=btn.nextElementSibling
+ if(x.start&&x.start<localDay()){output.textContent='Даты прошли. Выберите новые даты в фильтрах.';return}
  btn.disabled=true;output.textContent='Ищем цены…'
  try{
  const query=new URLSearchParams({origin:airportCodes[x.origin],destination:target,month:ym})
+ if(x.start){query.set('start',x.start);query.set('end',finish(x))}
  const res=await fetch('https://kutrip-api.zhvgzhvg73.workers.dev/flights?'+query,{credentials:'omit',signal:AbortSignal.timeout(13000)})
  if(!res.ok)throw Error()
  const {flights}=await res.json()
  const day=t=>Date.parse(t.slice(0,10))
  const candidates=flights.filter(v=>Date.parse(v.out)>Date.now()&&day(v.back)>day(v.out)&&v.rub>0)
  const duration=v=>(day(v.back)-day(v.out))/86400000
- const v=candidates.find(v=>duration(v)===x.nights)||candidates[0]
- if(!v){output.textContent='В базе Авиасейлс нет цен на этот месяц.';return}
+ const v=x.start?candidates.find(v=>v.out.slice(0,10)===x.start&&v.back.slice(0,10)===finish(x)):candidates.find(v=>duration(v)===x.nights)||candidates[0]
+ if(!v){output.textContent=x.start?'В недавних поисках нет совпадения на обе даты. Проверьте билеты на Авиасейлс.':'В базе Авиасейлс нет цен на этот месяц.';return}
  const date=t=>t.slice(0,10).split('-').reverse().join('.')
  output.textContent=origin(x)+' → '+dest+' → '+origin(x)+' · '+date(v.out)+' — '+date(v.back)+' · '+money(v.rub/1000,x)+' за одного туда и обратно. '+(duration(v)!==x.nights?'Пример на другой срок. ':'')+'Из недавних поисков Авиасейлс. Цена может измениться и не включена в расчёт.'
  }catch{output.textContent='Не удалось получить цены. Попробуйте позже.'}finally{btn.disabled=false}
@@ -426,11 +437,66 @@ $('#more-'+k).disabled=draft[k]>=4
 count()
 }
 function stepGuest(el,d){let k=el.dataset.key;draft[k]=Math.max(1,Math.min(4,draft[k]+d));showGuests()}
+function localDay(){
+ const d=new Date()
+ return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)
+}
+const plusDays=(s,n)=>new Date(Date.parse(s)+n*86400000).toISOString().slice(0,10)
+const finish=x=>plusDays(x.start,x.nights)
+const ruDay=s=>s.split('-').reverse().join('.')
+const validDay=s=>typeof s==='string'&&/^20\d\d-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s))&&plusDays(s,0)===s
+const dateLabel=x=>x.start?ruDay(x.start).slice(0,5)+' – '+ruDay(finish(x)):months[x.month]
+function dateControls(){
+ return '<div class="dateMode"><button type="button" onclick="dateMode(false)">По месяцу</button><button type="button" onclick="dateMode(true)">Точные даты</button></div><div id="exactDates" hidden><div class="datePair"><label>Туда · заезд<input type="date" id="tripStart" required onchange="syncDates(true)"></label><label>Обратно · выезд<input type="date" id="tripEnd" required onchange="syncDates(false)"></label></div><small id="dateNote" role="status"></small></div>'
+}
+function dateMode(on){
+ const a=$('#tripStart'),b=$('#tripEnd'),today=localDay()
+ $('#exactDates').hidden=!on
+ document.querySelectorAll('.dateMode button').forEach((el,k)=>el.setAttribute('aria-pressed',String(k===Number(on))))
+ for(const id of ['month','nights'])$('#opt-'+id).parentElement.hidden=on
+ $('.settings').classList.toggle('exact',on)
+ if(!on){draft.start='';count();return}
+ a.min=today;a.max=plusDays(today,364)
+ if(draft.start){a.value=draft.start;b.value=finish(draft)}
+ syncDates(true)
+}
+function syncDates(first){
+ const a=$('#tripStart'),b=$('#tripEnd')
+ if(a.validity.valid){
+  b.min=plusDays(a.value,1);b.max=plusDays(a.value,14)
+  if(first&&!b.validity.valid)b.value=plusDays(a.value,draft.nights)
+ }
+ const ok=a.validity.valid&&b.validity.valid
+ if(ok){
+  draft.start=a.value;draft.nights=(Date.parse(b.value)-Date.parse(a.value))/86400000
+  draft.month=monthNumbers.indexOf(+a.value.slice(5,7))
+  $('#opt-nights').value=draft.nights;$('#opt-month').value=draft.month
+ }
+ $('#dateNote').textContent=ok?dateLabel(draft)+' · '+nights(draft):'Выберите даты в пределах года, от 1 до 14 ночей.'
+ count()
+}
+function stayLink(v,x){
+ if(!x.start||x.start<localDay())return v.url
+ const u=new URL(v.url)
+ if(u.hostname==='ostrovok.ru'){
+ u.searchParams.set('dates',ruDay(x.start)+'-'+ruDay(finish(x)))
+ u.searchParams.set('guests',x.people)
+ }
+ return u.href
+}
+function flightLink(i,x){
+ if(!x.start||x.start<localDay())return ''
+ const ddmm=d=>d.slice(8)+d.slice(5,7)
+ const dest=airportCodes[[...ports,...hubs].findIndex(p=>p[0]===airPort(i))]
+ return '<a class="lookup" target="_blank" rel="noopener noreferrer" href="https://www.aviasales.ru/search/'+airportCodes[x.origin]+ddmm(x.start)+dest+ddmm(finish(x))+x.people+(x.children||'')+'">Искать на Авиасейлс ↗</a>'
+}
 function tripFilters(){
 let selects=[['nights','Ночей',nightOptions],['month','Когда',calendar],['rating','Рейтинг от',[0,8,8.5,9]]].map(([key,title,a])=>'<label>'+title+'<select id="opt-'+key+'" onchange="draft.'+key+'=+this.value;count()">'+a.map((v,i)=>{let b=key=='month'?monthNumbers.indexOf(i+1):v;return '<option value="'+b+'" '+(b===draft[key]?'selected':'')+'>'+(v||'Любой')+'</option>'}).join('')+'</select></label>').join('')
-return '<div id="passengers"><div class="row"><b>Взрослые</b>'+stepper('people','взрослые')+'</div><div class="row childrow"><label for="withKids"><input id="withKids" type="checkbox" onchange="draft.children=this.checked?1:0;showGuests()"> С детьми</label><div id="kids" hidden>'+stepper('children','дети')+'</div></div><small id="family"></small></div><div class="settings">'+selects+'<label>Валюта'+currencyPicker(draft,true)+'</label></div><small>Для Хорога и Пенджикента выберите рейтинг «Любой». Истаравшан доступен в справочнике без цены.</small><h3>Что интересно в поездке?</h3><small>Выберите одно или несколько. Учтём все отмеченные интересы.</small><section id="topics"></section><h3>Направления</h3>'
+return '<div id="passengers"><div class="row"><b>Взрослые</b>'+stepper('people','взрослые')+'</div><div class="row childrow"><label for="withKids"><input id="withKids" type="checkbox" onchange="draft.children=this.checked?1:0;showGuests()"> С детьми</label><div id="kids" hidden>'+stepper('children','дети')+'</div></div><small id="family"></small></div>'+dateControls()+'<div class="settings">'+selects+'<label>Валюта'+currencyPicker(draft,true)+'</label></div><small>Для Хорога и Пенджикента выберите рейтинг «Любой». Истаравшан доступен в справочнике без цены.</small><h3>Что интересно в поездке?</h3><small>Выберите одно или несколько. Учтём все отмеченные интересы.</small><section id="topics"></section><h3>Направления</h3>'
 }
 function count(){
+const invalid=!$('#exactDates').hidden&&(!$('#tripStart').validity.valid||!$('#tripEnd').validity.valid)
+$('#apply').disabled=invalid
 let n=choices(draft).length
 $('#family').textContent=roomsLabel(draft)+' · Бюджет до '+money(draft.budget,draft)
 $('#apply').textContent='Показать '+n+' из '+data.length
@@ -439,14 +505,14 @@ $('#nohits').textContent=n?'':'Нет совпадений. Измените у�
 function filters(reset=false){stats.event(reset?'filters_reset':'filters_open');
 draft=reset?defaults():structuredClone(f);resetRoute(draft)
 modal('Фильтры',tripFilters()+'<small>Выберите страны или города. Исключения имеют приоритет.</small>'+Object.keys(groups).map(groupHTML).join('')+'<p><small>Холод ниже +18 °C, жара выше +28 °C. Чечня входит в Россию.</small></p><div class="foot"><small id="nohits" role="status"></small><div class="row"><button onclick="filters(true)">Сбросить всё</button><button id="apply" class="main" onclick="applyFilters()"></button></div></div>')
-renderTopics();showGuests();dlg.scrollTop=0
+renderTopics();showGuests();dateMode(!!draft.start);dlg.scrollTop=0
 }
 function choosePort(){modal('Откуда едем?','<p>Выберите город, чтобы сравнить стоимость дороги для всей группы туда и обратно.</p><input type="search" id="search" placeholder="Поиск города" oninput="showPorts(this.value)"><div class="chips" id="ports"></div>');showPorts('');$('#search').focus()}
 function showPorts(q){$('#ports').innerHTML=ports.map(([v],i)=>v.toLowerCase().includes(q.toLowerCase().trim())?'<button class="chip '+(i===f.origin?'active':'')+'" onclick="exitPanel(()=>{f.origin='+i+';stats.event(&quot;origin_change&quot;,{Откуда:origin(f)});resetRoute(f);home()})">'+v+'</button>':'').join('')||'<p>Этого города пока нет. Выберите ближайший из списка.</p>'}
 function hotels(i,x){return available(i,x).filter(v=>v.price+fare(i,x)<=x.budget+.0001)}
 function choices(x){return order.filter(i=>{let keys=[countries[data[i][1]],name(i),i===9?'Чечня':''];return x.topics.every(k=>themes[i].includes(String(k)))&&name(i)!==origin(x)&&via[i]!==origin(x)&&(!x.only.length||keys.some(k=>x.only.includes(k)))&&!keys.some(k=>x.skip.includes(k)||x.been.includes(k))&&!(x.avoid.includes('Холод')&&temp(i,x)<18)&&!(x.avoid.includes('Жара')&&temp(i,x)>28)&&!tooLong(routes(i,x)[routeIndex(i,x)],x)&&hotels(i,x).length})}
 const nights=x=>x.nights+(x.nights===1?' ночь':x.nights<5?' ночи':' ночей'),roomCount=x=>Math.ceil(persons(x)/2),roomsLabel=x=>roomCount(x)===1?'1 номер':roomCount(x)+' номера'
-const info=x=>origin(x)+' · '+months[x.month]+' · '+guests(x)+' · '+nights(x),min=i=>fare(i,f)+hotels(i,f)[0].price
+const info=x=>origin(x)+' · '+dateLabel(x)+' · '+guests(x)+' · '+nights(x),min=i=>fare(i,f)+hotels(i,f)[0].price
 function frame(s){run++;window.scrollTo(0,0);screen=s;$('header').innerHTML='<button class="logo" onclick="home()"><svg xmlns="http://www.w3.org/2000/svg" width="458" height="120" viewBox="0 0 458 120" role="img" aria-label="KuTrip"><g fill="#58e1d3" color="#58e1d3"><path d="M6 17 42 4v46L86 6h32L64 61l52 54H70L42 82v20L6 116Z"/><path d="M6 17 42 4v46L6 86Z" fill="#fff"/><path d="m42 82 22-21 52 54H70Z" fill="#208886"/></g><path transform="translate(144 13.5) scale(0.93)" d="M0 78.4 L0 0 L15.83 0 L15.83 34.81 L47.81 0 L69.09 0 L39.57 30.53 L70.7 78.4 L50.21 78.4 L28.66 41.6 L15.83 54.71 L15.83 78.4 ZM116.15 78.4 L116.15 69.89 C114.08 72.92 111.36 75.31 107.99 77.06 C104.63 78.81 101.07 79.68 97.33 79.68 C93.51 79.68 90.09 78.84 87.06 77.17 C84.03 75.49 81.84 73.14 80.48 70.11 C79.13 67.08 78.45 62.89 78.45 57.54 L78.45 21.6 L93.48 21.6 L93.48 47.7 C93.48 55.69 93.75 60.58 94.3 62.38 C94.86 64.18 95.86 65.61 97.33 66.66 C98.79 67.71 100.64 68.24 102.89 68.24 C105.45 68.24 107.75 67.53 109.79 66.12 C111.82 64.71 113.21 62.97 113.96 60.88 C114.71 58.8 115.08 53.69 115.08 45.56 L115.08 21.6 L130.11 21.6 L130.11 78.4 ZM163.42 78.4 L163.42 13.26 L140.16 13.26 L140.16 0 L202.46 0 L202.46 13.26 L179.25 13.26 L179.25 78.4 ZM220.91 78.4 L205.88 78.4 L205.88 21.6 L219.84 21.6 L219.84 29.68 C222.23 25.86 224.38 23.35 226.28 22.14 C228.19 20.93 230.36 20.32 232.78 20.32 C236.2 20.32 239.5 21.27 242.67 23.16 L238.02 36.26 C235.49 34.62 233.14 33.8 230.96 33.8 C228.86 33.8 227.08 34.38 225.61 35.53 C224.15 36.69 223 38.79 222.17 41.82 C221.33 44.85 220.91 51.19 220.91 60.86 ZM249.14 13.9 L249.14 0 L264.17 0 L264.17 13.9 ZM249.14 78.4 L249.14 21.6 L264.17 21.6 L264.17 78.4 ZM279.14 21.6 L293.16 21.6 L293.16 29.95 C294.97 27.09 297.43 24.78 300.53 22.99 C303.64 21.21 307.08 20.32 310.86 20.32 C317.45 20.32 323.05 22.91 327.65 28.07 C332.25 33.24 334.55 40.45 334.55 49.68 C334.55 59.16 332.23 66.53 327.59 71.79 C322.96 77.05 317.34 79.68 310.75 79.68 C307.61 79.68 304.77 79.06 302.22 77.81 C299.67 76.56 296.99 74.42 294.17 71.39 L294.17 100 L279.14 100 ZM294.01 49.04 C294.01 55.42 295.28 60.13 297.81 63.18 C300.34 66.23 303.42 67.75 307.06 67.75 C310.55 67.75 313.46 66.35 315.78 63.56 C318.09 60.76 319.25 56.17 319.25 49.79 C319.25 43.83 318.06 39.41 315.67 36.52 C313.28 33.64 310.32 32.19 306.79 32.19 C303.12 32.19 300.07 33.61 297.65 36.44 C295.22 39.28 294.01 43.48 294.01 49.04 Z" fill="#fff7eb"/></svg></button><nav>'+['Вслепую','По бюджету'].map((a,i)=>'<button class="'+(mode==i?'active':'')+'" onclick="mode='+i+';stats.event(&quot;mode_select&quot;);home()">'+icon(i?'wallet':'random')+a+'</button>').join('')+'</nav><div class="tools"><button aria-label="Как это работает" onclick="help()">'+icon('help')+'Как это работает</button><button aria-label="История" title="История" onclick="openDraws()">'+clockIcon+'История</button><button aria-label="Избранное" onclick="favorites()">'+icon('heart')+'Избранное'+(saved.length?' · '+saved.length:'')+'</button></div>';main.className='';void main.offsetWidth;main.className='fade'}
 $('#scenery').style.backgroundImage='linear-gradient(0deg,#090e15,transparent 58%),linear-gradient(90deg,#060c15f7,#0b142392 60%,#07142650),url('+pics[12]+')'
 function card(i){return '<div class="paper"><img alt="'+name(i)+'" src="'+(i===0?pics[11]:photo(i))+'"><div class="caption"><span style="font-size:'+(name(i).length>10?62:100)+'%">'+name(i)+'</span><svg viewBox="0 0 150 100"><circle cx="49" cy="50" r="44"/><circle cx="49" cy="50" r="38" stroke-dasharray="3 3"/><path d="M17 61 39 34 52 50 61 39 82 61ZM30 46l9 1 4-7M28 68h42M85 34q13-8 30 0t33 0m-63 10q13-8 30 0t33 0m-63 10q13-8 30 0t33 0m-63 10q13-8 30 0t33 0"/></svg></div></div>'}
@@ -499,17 +565,18 @@ function shareData(i,x,j){
  const rooms=hotels(i,x),h=rooms.find(a=>a.j===j),r=routeIndex(i,x)
  const sum=fare(i,x)+(h||rooms[0]).price
  const cost='≈ '+money(sum,x)
- const code=[x.origin,x.month,x.people,x.children,x.nights,x.currency,r,h?h.j+1:0,x.rating*10,x.coast].join('-')
+ const code=[x.origin,x.month,x.people,x.children,x.nights,x.currency,r,h?h.j+1:0,x.rating*10,x.coast].join('-')+(x.start?'~'+x.start:'')
  const link=kuBase+'s/'+i+'.html?t='+code
- const text='Мне выпал город '+name(i)+'! ✈️\n'+origin(x)+' → '+name(i)+' · '+months[x.month]+' · '+guests(x)+' · '+nights(x)+'\nДорога и проживание '+cost+(h?' · «'+h.title+'»':'')+'\nА куда занесёт тебя?'
+ const text='Мне выпал город '+name(i)+'! ✈️\n'+origin(x)+' → '+name(i)+' · '+dateLabel(x)+' · '+guests(x)+' · '+nights(x)+'\nДорога и проживание '+cost+(h?' · «'+h.title+'»':'')+'\nА куда занесёт тебя?'
  return {i,x,h,cost,text,link}
 }
 function receiveTrip(){
- const m=location.hash.match(/^#trip=(\d{1,2})-(\d{1,2})-([0-9]|1[01])-([1-4])-([0-4])-([1-9]|1[0-4])-(RUB|USD|BYN)-([01])-(\d{1,9})-(0|80|85|90)-([0-3])$/)
+ const m=location.hash.match(/^#trip=(\d{1,2})-(\d{1,2})-([0-9]|1[01])-([1-4])-([0-4])-([1-9]|1[0-4])-(RUB|USD|BYN)-([01])-(\d{1,9})-(0|80|85|90)-([0-3])(?:~(20\d\d-\d\d-\d\d))?$/)
  if(!m)return
- let [,id,o,month,p,c,n,currency,r,h,rating,coast]=m,i=+id
+ let [,id,o,month,p,c,n,currency,r,h,rating,coast,start]=m,i=+id
  if(!data[i]||!ports[+o])return
  const x={...defaults(),budget:200,origin:+o,month:+month,people:+p,children:+c,nights:+n,currency,routeCity:i,route:+r,rating:+rating/10,coast:+h>0&&+h<=10?0:+coast,topics:+coast?[0]:[]}
+ if(start){if(!validDay(start)||monthNumbers[x.month]!==+start.slice(5,7))return;x.start=start}
  if(origin(x)===name(i)||origin(x)===via[i])return
  const hs=hotels(i,x)
  if(!hs.length)return; if(!hs.some(a=>a.j===+h-1))h=0
@@ -548,7 +615,7 @@ async function paintPostcard(i,d){
  if(d){
   const {x,cost,h}=d
   print(origin(x)+' → '+name(i),60,861,39)
-  print(months[x.month]+'   ·   '+guests(x)+'   ·   '+nights(x),60,919,34,'#c7d6df',950,500)
+  print(dateLabel(x)+'   ·   '+guests(x)+'   ·   '+nights(x),60,919,34,'#c7d6df',950,500)
   ctx.strokeStyle='#68818c';ctx.lineWidth=2;ctx.setLineDash([9,11]);ctx.beginPath();ctx.moveTo(60,960);ctx.lineTo(1020,960);ctx.stroke()
   print('Дорога и проживание'+(h?'   ·   '+h.title:''),60,1020,32,white,950,500)
   print(cost,56,1110,81,mint)
@@ -640,7 +707,7 @@ function openGuide(i){
 }
 
 function controls(){return '<div class="control"><div class="row budgetRow"><label for="budget">Бюджет поездки</label><div class="cost"><b class="value"></b>'+currencyPicker(f)+'</div></div><input id="budget" onchange="stats.event(&quot;budget_change&quot;,stats.prefs())" type="range" min="15" max="200" value="'+f.budget+'" oninput="f.budget=+this.value;resetRoute(f);update();sync()"><div class="row" id="budgetEdge">'+edges()+'</div><div class="interestLine"></div><div id="air"></div><div class="actions"><button class="outline" onclick="filters()">'+icon('filter')+'Фильтры</button><button class="main" id="start" onclick="go()"></button></div></div>'}
-function home(){activeDraw=null;resetRoute(f);frame('home');main.innerHTML='<section class="hero"><div><div class="tag">8 стран · 36 городов</div><h1>Путешествие<br><em>'+(mode?'по бюджету':'вслепую')+'</em></h1><div class="departure"><button class="chip" id="from" onclick="choosePort()">'+icon('plane')+origin(f)+' ⌄</button><button onclick="filters()">'+months[f.month]+' · '+guests(f)+' · '+nights(f)+'</button></div>'+controls()+'</div><div id="heroPic" style="display:contents"></div></section><div class="row"><h2>'+(mode?'Подходящие поездки':'Куда можно попасть')+'</h2><div class="row">'+['left','right'].map((k,j)=>'<button class="round" aria-label="'+(j?'Далее':'Назад')+'" onclick="document.querySelector(\'.rail\').scrollBy({left:'+(j?1:-1)+'*innerWidth*.58,behavior:\'smooth\'})">'+icon(k)+'</button>').join('')+'</div></div><div class="rail"></div><p><button class="outline" onclick="showDirectory()">Жильё во всех 36 городах ↗</button></p>';update();remember()}
+function home(){activeDraw=null;resetRoute(f);frame('home');main.innerHTML='<section class="hero"><div><div class="tag">8 стран · 36 городов</div><h1>Путешествие<br><em>'+(mode?'по бюджету':'вслепую')+'</em></h1><div class="departure"><button class="chip" id="from" onclick="choosePort()">'+icon('plane')+origin(f)+' ⌄</button><button onclick="filters()">'+dateLabel(f)+' · '+guests(f)+' · '+nights(f)+'</button></div>'+controls()+'</div><div id="heroPic" style="display:contents"></div></section><div class="row"><h2>'+(mode?'Подходящие поездки':'Куда можно попасть')+'</h2><div class="row">'+['left','right'].map((k,j)=>'<button class="round" aria-label="'+(j?'Далее':'Назад')+'" onclick="document.querySelector(\'.rail\').scrollBy({left:'+(j?1:-1)+'*innerWidth*.58,behavior:\'smooth\'})">'+icon(k)+'</button>').join('')+'</div></div><div class="rail"></div><p><button class="outline" onclick="showDirectory()">Жильё во всех 36 городах ↗</button></p>';update();remember()}
 function tile(i){return '<button class="tile" onclick="enterCity('+i+')"><img src="'+photo(i)+'" alt=""><small>'+country(i)+'</small><b>'+name(i)+'</b><span>от '+money(min(i))+'</span><small>Дорога ≈ '+money(fare(i,f))+'</small></button>'}
 function update(){let a=choices(f);$('.value').textContent='до '+money(f.budget);$('#budget').style.setProperty('--fill',(f.budget-15)/1.85+'%');$('#start').innerHTML=!a.length?'Изменить условия':mode?'Подобрать · '+a.length:icon('random')+'Куда меня занесёт?';$('.interestLine').innerHTML=f.topics.map(k=>'<button class="chip active" onclick="filters()">'+interests[k]+(k===0&&f.coast?' · до '+[0,250,500,1000][f.coast]+' м':'')+'</button>').join('')
 $('#air').textContent=a.length?'Оценка · дорога и жильё · '+persons(f)+' чел.':'Увеличьте бюджет или измените фильтры'
@@ -657,7 +724,7 @@ return '<details '+(i===0?'open':'')+'><summary>'+['Куда хочу','Уже �
 }
 
 function toggle(b,j){let k=b.dataset.group,v=groups[k][j];draft[k]=draft[k].includes(v)?draft[k].filter(q=>q!==v):[...draft[k],v];b.classList.toggle('active');if(k!=='avoid')$('#qty'+k).textContent=draft[k].length||'';count()}
-function applyFilters(){exitPanel(()=>{f=draft;stats.filtersApplied();screen==='list'?list():home()})}
+function applyFilters(){if($('#apply').disabled)return;exitPanel(()=>{f=draft;stats.filtersApplied();screen==='list'?list():home()})}
 function go(replay){if(!restoring)activeDraw=null;
 if(!restoring)resetRoute(f);let a=choices(f);if(!a.length)return filters()
 if(mode){sort=0;a.sort((i,j)=>min(i)-min(j))}
@@ -725,7 +792,7 @@ function detail(i,j=-1){let scrollRoom=document.querySelector(".rooms")?.scrollT
 if(!hs.length){
  main.innerHTML='<button class="muted" onclick="home()">К настройкам</button><section class="detail">'+stack(i)+'<div><h1>'+name(i)+'</h1>'+guideButton(i)+'<p>Для сохранённых условий нет предложения. Ниже все варианты без фильтров.</p><div class="rooms">'+directory(i)+'</div></div></section>';remember();return
 }
-main.innerHTML='<button class="muted" onclick="backTo('+(back==='spin'?'home':back)+')">'+(back==='list'?'Все поездки':back==='spin'?'К открыткам':'К настройкам')+'</button><section class="detail">'+stack(i)+'<div><div class="tag">'+country(i)+'</div><h1>'+name(i)+'</h1><p>'+info(f)+'</p><div class="tripLinks">'+guideButton(i)+tripShareButton(i)+'</div>'+compareRoutes(i,hs,h)+'<p><button class="chip" onclick="checkFlight('+i+',this)">Проверить цены Авиасейлс</button><small role="status" style="display:block;margin-top:8px;line-height:1.55"></small></p><h3>Где остановиться · '+hs.length+'</h3><small>Островок · цены от 31.12.2026 без дат. Проверьте стоимость и наличие на даты поездки.</small><div class="rooms">'+hs.map(v=>lodgingRow(i,v,h)).join('')+'</div><div class="row total"><small>Дорога туда и обратно ≈ '+money(fare(i,f))+(via[i]?'<br>Прилёт — '+via[i]+', без трансфера':'')+(h?'<br>Проживание · '+roomsLabel(f)+' × '+nights(f)+' · '+money(h.price):'')+'</small><b class="value">'+(h?'Итого ≈ '+money(fare(i,f)+h.price):'от '+money(min(i)))+'</b></div><div class="actions">'+(h?'<button class="main" onclick="saveTrip()">'+icon('heart')+(saved.some(s=>same(s,current))?'В избранном':'Сохранить')+'</button>':'<small>Нажмите на вариант, чтобы узнать подробности</small>')+'<button class="outline" onclick="mode?list():go()">'+(mode?'Все поездки':'Ещё раз')+'</button></div></div></section>';$('.rooms').scrollTop=scrollRoom;scrollTo(0,offset);remember();if(h&&!restoring)promptReview()}
+main.innerHTML='<button class="muted" onclick="backTo('+(back==='spin'?'home':back)+')">'+(back==='list'?'Все поездки':back==='spin'?'К открыткам':'К настройкам')+'</button><section class="detail">'+stack(i)+'<div><div class="tag">'+country(i)+'</div><h1>'+name(i)+'</h1><p>'+info(f)+'</p><div class="tripLinks">'+guideButton(i)+tripShareButton(i)+'</div>'+compareRoutes(i,hs,h)+'<p><button id="flightCheck" class="chip" onclick="checkFlight('+i+',this)">Проверить цены Авиасейлс</button><small role="status" style="display:block;margin-top:8px;line-height:1.55"></small>'+flightLink(i,f)+'</p><h3>Где остановиться · '+hs.length+'</h3><small>Островок · цены от 31.12.2026 без дат. Проверьте стоимость и наличие на даты поездки.</small><div class="rooms">'+hs.map(v=>lodgingRow(i,v,h)).join('')+'</div><div class="row total"><small>Дорога туда и обратно ≈ '+money(fare(i,f))+(via[i]?'<br>Прилёт — '+via[i]+', без трансфера':'')+(h?'<br>Проживание · '+roomsLabel(f)+' × '+nights(f)+' · '+money(h.price):'')+'</small><b class="value">'+(h?'Итого ≈ '+money(fare(i,f)+h.price):'от '+money(min(i)))+'</b></div><div class="actions">'+(h?'<button class="main" onclick="saveTrip()">'+icon('heart')+(saved.some(s=>same(s,current))?'В избранном':'Сохранить')+'</button>':'<small>Нажмите на вариант, чтобы узнать подробности</small>')+'<button class="outline" onclick="mode?list():go()">'+(mode?'Все поездки':'Ещё раз')+'</button></div></div></section>';if(f.start)checkFlight(i,$('#flightCheck'));$('.rooms').scrollTop=scrollRoom;scrollTo(0,offset);remember();if(h&&!restoring)promptReview()}
 const same=(a,b)=>a.i===b.i&&a.j===b.j&&info(a.f)===info(b.f)&&routeIndex(a.i,a.f)===routeIndex(b.i,b.f)
 function persist(){try{localStorage.kudatrips=JSON.stringify(saved)}catch{}}
 function saveTrip(){if(!saved.some(s=>same(s,current))){saved.unshift(current);stats.event('favorite_add',{Город:name(current.i)})}persist();detail(current.i,current.j);favorites()}
@@ -807,6 +874,7 @@ if(!row||!Number.isInteger(row.i)||!data[row.i]||!Number.isInteger(row.j))return
 if(log&&(typeof row.id!=='string'||!Number.isSafeInteger(row.at)||row.at<0||row.at>8640000000000000))return false
 let x=row.f={...defaults(),...row.f};if(!Number.isInteger(x.children)||x.children<0||x.children>4||!Object.hasOwn(rates,x.currency)||typeof x.currency!=='string'||![0,1,2,3].includes(x.coast)||![0,1].includes(x.route)||!Number.isInteger(x.routeCity)||!Array.isArray(x.topics)||!x.topics.every(v=>Number.isInteger(v)&&interests[v]))return false
 if(!x||!Number.isInteger(x.origin)||!ports[x.origin]||!Number.isInteger(x.budget)||x.budget<15||x.budget>200||![1,2,3,4].includes(x.people)||!nightOptions.includes(x.nights)||!Number.isInteger(x.month)||x.month<0||x.month>=months.length||![0,8,8.5,9].includes(x.rating))return false
+if(x.start!==""&&(!validDay(x.start)||monthNumbers[x.month]!==+x.start.slice(5,7)))return false
 if(Array.isArray(x.avoid))x.avoid=x.avoid.filter(k=>groups.avoid.includes(k))
 if(!Object.keys(groups).every(k=>Array.isArray(x[k])&&x[k].every(v=>groups[k].includes(v))))return false
 if(row.j>=-1&&row.j<10){
