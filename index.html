@@ -162,7 +162,23 @@ dialog:has(.sharePanel) h2{margin:0;font:700 21px Inter}
 .directLinks a:hover{filter:brightness(1.25)}
 .sendStatus{color:var(--g);text-align:center}
 .sendStatus input{width:100%}
-@media(max-width:640px){.sharePanel{display:flex;flex-direction:column;gap:14px}.art{width:min(100%,36dvh)}.sendActions{width:100%;gap:8px}.sendActions h3{padding-top:12px}.sendActions button,.directLinks a{padding:11px 6px;font-size:14px}.tripLinks{gap:6px}.detail .tripLinks button{flex:1;white-space:nowrap;font-size:clamp(11px,3.55vw,15px);padding:12px 4px;gap:4px}.tripLinks svg{width:17px}.spin.done #skip,.spin.done .outline:last-child{display:flex;margin:6px auto}.spin.done .guideLink,.spin.done .sendTrip{padding:10px;font-size:13px;margin:4px}}</style>
+@media(max-width:640px){.sharePanel{display:flex;flex-direction:column;gap:14px}.art{width:min(100%,36dvh)}.sendActions{width:100%;gap:8px}.sendActions h3{padding-top:12px}.sendActions button,.directLinks a{padding:11px 6px;font-size:14px}.tripLinks{gap:6px}.detail .tripLinks button{flex:1;white-space:nowrap;font-size:clamp(11px,3.55vw,15px);padding:12px 4px;gap:4px}.tripLinks svg{width:17px}.spin.done #skip,.spin.done .outline:last-child{display:flex;margin:6px auto}.spin.done .guideLink,.spin.done .sendTrip{padding:10px;font-size:13px;margin:4px}}dialog:has(.drawList){width:min(580px,95vw);padding:0 20px}
+dialog:has(.drawList)>.row{position:sticky;top:0;z-index:1;background:#131b25;padding:18px 0 12px}
+dialog:has(.drawList) h2{margin:0;font:700 23px Inter}
+.drawList p{font:14px/1.5 Inter;color:#bbc8d6;margin:0 0 14px}
+.past{display:flex;align-items:center;margin-bottom:10px;background:#ffffff06;border:1px solid #ffffff1f;border-radius:16px}
+.past:hover{border-color:#65dcc880}
+.reopen{display:flex;align-items:center;text-align:left;gap:14px;flex:1;min-width:0;padding:12px 0 12px 12px}
+.reopen img{width:24%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.reopen div{display:grid;gap:5px;font:13px/1.4 Inter;color:#c5ceda}
+.reopen small{font-size:12px;color:#a6b3be}.reopen b{color:#fff;font-size:18px}
+.reopen strong{color:var(--g);font-size:15px}.past>button:last-child{padding:10px;align-self:start;color:#adb9c4}
+.logBottom{text-align:center;padding:12px 0 20px}.noDraws{text-align:center;padding:24px 12px}
+.noDraws svg{width:42px;height:42px;color:var(--g)}.noDraws b{display:block;margin:12px 0}
+@media(max-width:1150px){header .tools button{font-size:0}header .tools{gap:14px}}
+@media(max-width:540px){dialog:has(.drawList){padding:0 12px}.reopen{gap:10px;padding:10px 0 10px 10px}.reopen b{font-size:16px}.reopen img{width:26%}.reopen div{font-size:12px}.reopen strong{font-size:13px}.past>button:last-child{padding:9px 6px}.past svg{width:17px}header .tools{gap:10px}}
+.reopen span{white-space:normal;text-wrap:balance}
+</style>
 <body><div id="scenery"></div><header></header><main></main><footer><span>Иногда лучшие путешествия начинаются со слов «А давай куда-нибудь?»</span><button onclick="help()">Как это работает?</button><button class="chip" onclick="openReview()">Оставить отзыв</button><button onclick="stats.settings()">Настройки аналитики</button></footer>
 <aside id="privacy" hidden aria-label="Настройки аналитики"><b>Разрешить аналитику?</b><br>С вашего согласия Яндекс Метрика использует cookie и собирает данные об устройстве, просмотрах и выборе поездок. Без записи экрана и текста отзывов. Решение можно изменить внизу страницы. <a href="https://yandex.ru/legal/confidential/" target="_blank" rel="noopener noreferrer">Политика Яндекса</a><div><button id="rejectMetrics" onclick="stats.choose(false)">Отклонить</button><button id="acceptMetrics" onclick="stats.choose(true)">Разрешить</button></div></aside><dialog></dialog>
 <dialog id="review" aria-labelledby="reviewTitle">
@@ -256,7 +272,7 @@ modal(v.title,`<div class="stay">
 ${rows}<div class="notes"><b>Плюсы</b><p>${plus}</p><b>Минусы</b><p>${minus}</p></div></div></div>
 <details><summary>Все удобства и услуги</summary><div class="services">${items('Бесплатный Wi-Fi,Ванная в номере,'+yes,true)}</div><h4>Нет в отеле</h4><div class="services">${items(no,false)}</div></details>
 
-<div class="stayPay"><div><b>${stay}</b> · ${roomsLabel(f)} за ${nights(f)}<br><small>${night} за номер в сутки</small></div><button class="main" onclick="exitPanel(()=>detail(${i},${j}))">Выбрать отель</button></div></div>`)
+<div class="stayPay"><div><b>${stay}</b> · ${roomsLabel(f)} за ${nights(f)}<br><small>${night} за номер в сутки</small></div><button class="main" onclick="exitPanel(()=>{updateDraw(${i},${j});detail(${i},${j})})">Выбрать отель</button></div></div>`)
 stats.event('hotel_open',{Город:name(i),Отель:v.title})
 buildGallery(j,area)
 $('.stay details').ontoggle=e=>{if(e.target.open)stats.event('amenities_open',{Город:name(i),Отель:v.title})}
@@ -323,8 +339,8 @@ let long=tooLong(r,f),over=long||r.price+room>f.budget+.0001
 return '<button class="route '+(j===active?'picked':'')+'" aria-pressed="'+(j===active)+'" onclick="chooseRoute('+j+')" '+(over?'disabled':'')+'><span class="rTitle">'+r.title+'</span><span class="rPath">'+r.via+'</span><span class="rValues"><b>'+money(r.price)+'</b><span>'+duration(r.time)+'</span></span><span class="rNote">'+(long?'Дольше 5 часов':over?'С проживанием выше бюджета':j?'Дешевле на '+money(a[0].price-r.price):'Быстрее на '+duration(a[1].time-r.time))+'</span></button>'
 }).join('')+'</div>'+(via[i]?'<small>Трансфер до города не учтён.</small>':'')+'</section>'
 }
-function chooseRoute(j){let {i,j:hotel}=current;f.routeCity=i;f.route=j;stats.event('route_select',{Город:name(i),Транспорт:routes(i,f)[j].title});detail(i,hotel)}
-function enterCity(i,hotel=-1){stats.event(screen==='spin'?'result_hotels':'city_select',{Город:name(i),Экран:screen});if(f.routeCity!==i){f.routeCity=i;f.route=1}detail(i,hotel)}
+function chooseRoute(j){let {i,j:hotel}=current;f.routeCity=i;f.route=j;updateDraw(i,hotel);stats.event('route_select',{Город:name(i),Транспорт:routes(i,f)[j].title});detail(i,hotel)}
+function enterCity(i,hotel=-1){if(screen!=="spin")activeDraw=null;stats.event(screen==='spin'?'result_hotels':'city_select',{Город:name(i),Экран:screen});if(f.routeCity!==i){f.route=routeIndex(i,f);f.routeCity=i}detail(i,hotel)}
 function changeTopic(k){
 const a=draft.topics
 if(a.includes(k))a.splice(a.indexOf(k),1);else a.push(k)
@@ -373,7 +389,7 @@ function hotels(i,x){return [3,4,0,5,6,1,7,8,2,9].map(j=>({j,price:Math.round((d
 function choices(x){return order.filter(i=>{let keys=[countries[data[i][1]],name(i),i===9?'Чечня':''];return x.topics.every(k=>themes[i].includes(String(k)))&&name(i)!==origin(x)&&via[i]!==origin(x)&&(!x.only.length||keys.some(k=>x.only.includes(k)))&&!keys.some(k=>x.skip.includes(k)||x.been.includes(k))&&!(x.avoid.includes('Холод')&&temp(i,x)<18)&&!(x.avoid.includes('Жара')&&temp(i,x)>28)&&!tooLong(routes(i,x)[routeIndex(i,x)],x)&&hotels(i,x).length})}
 const nights=x=>x.nights+(x.nights<5?' ночи':' ночей'),roomCount=x=>Math.ceil(persons(x)/2),roomsLabel=x=>roomCount(x)===1?'1 номер':roomCount(x)+' номера'
 const info=x=>origin(x)+' · '+months[x.month]+' · '+guests(x)+' · '+nights(x),min=i=>fare(i,f)+hotels(i,f)[0].price
-function frame(s){run++;window.scrollTo(0,0);screen=s;$('header').innerHTML='<button class="logo" onclick="home()"><svg xmlns="http://www.w3.org/2000/svg" width="458" height="120" viewBox="0 0 458 120" role="img" aria-label="KuTrip"><g fill="#58e1d3" color="#58e1d3"><path d="M6 17 42 4v46L86 6h32L64 61l52 54H70L42 82v20L6 116Z"/><path d="M6 17 42 4v46L6 86Z" fill="#fff"/><path d="m42 82 22-21 52 54H70Z" fill="#208886"/></g><path transform="translate(144 13.5) scale(0.93)" d="M0 78.4 L0 0 L15.83 0 L15.83 34.81 L47.81 0 L69.09 0 L39.57 30.53 L70.7 78.4 L50.21 78.4 L28.66 41.6 L15.83 54.71 L15.83 78.4 ZM116.15 78.4 L116.15 69.89 C114.08 72.92 111.36 75.31 107.99 77.06 C104.63 78.81 101.07 79.68 97.33 79.68 C93.51 79.68 90.09 78.84 87.06 77.17 C84.03 75.49 81.84 73.14 80.48 70.11 C79.13 67.08 78.45 62.89 78.45 57.54 L78.45 21.6 L93.48 21.6 L93.48 47.7 C93.48 55.69 93.75 60.58 94.3 62.38 C94.86 64.18 95.86 65.61 97.33 66.66 C98.79 67.71 100.64 68.24 102.89 68.24 C105.45 68.24 107.75 67.53 109.79 66.12 C111.82 64.71 113.21 62.97 113.96 60.88 C114.71 58.8 115.08 53.69 115.08 45.56 L115.08 21.6 L130.11 21.6 L130.11 78.4 ZM163.42 78.4 L163.42 13.26 L140.16 13.26 L140.16 0 L202.46 0 L202.46 13.26 L179.25 13.26 L179.25 78.4 ZM220.91 78.4 L205.88 78.4 L205.88 21.6 L219.84 21.6 L219.84 29.68 C222.23 25.86 224.38 23.35 226.28 22.14 C228.19 20.93 230.36 20.32 232.78 20.32 C236.2 20.32 239.5 21.27 242.67 23.16 L238.02 36.26 C235.49 34.62 233.14 33.8 230.96 33.8 C228.86 33.8 227.08 34.38 225.61 35.53 C224.15 36.69 223 38.79 222.17 41.82 C221.33 44.85 220.91 51.19 220.91 60.86 ZM249.14 13.9 L249.14 0 L264.17 0 L264.17 13.9 ZM249.14 78.4 L249.14 21.6 L264.17 21.6 L264.17 78.4 ZM279.14 21.6 L293.16 21.6 L293.16 29.95 C294.97 27.09 297.43 24.78 300.53 22.99 C303.64 21.21 307.08 20.32 310.86 20.32 C317.45 20.32 323.05 22.91 327.65 28.07 C332.25 33.24 334.55 40.45 334.55 49.68 C334.55 59.16 332.23 66.53 327.59 71.79 C322.96 77.05 317.34 79.68 310.75 79.68 C307.61 79.68 304.77 79.06 302.22 77.81 C299.67 76.56 296.99 74.42 294.17 71.39 L294.17 100 L279.14 100 ZM294.01 49.04 C294.01 55.42 295.28 60.13 297.81 63.18 C300.34 66.23 303.42 67.75 307.06 67.75 C310.55 67.75 313.46 66.35 315.78 63.56 C318.09 60.76 319.25 56.17 319.25 49.79 C319.25 43.83 318.06 39.41 315.67 36.52 C313.28 33.64 310.32 32.19 306.79 32.19 C303.12 32.19 300.07 33.61 297.65 36.44 C295.22 39.28 294.01 43.48 294.01 49.04 Z" fill="#fff7eb"/></svg></button><nav>'+['Вслепую','По бюджету'].map((a,i)=>'<button class="'+(mode==i?'active':'')+'" onclick="mode='+i+';stats.event(&quot;mode_select&quot;);home()">'+icon(i?'wallet':'random')+a+'</button>').join('')+'</nav><div class="tools"><button aria-label="Как это работает" onclick="help()">'+icon('help')+'Как это работает</button><button aria-label="Избранное" onclick="favorites()">'+icon('heart')+'Избранное'+(saved.length?' · '+saved.length:'')+'</button></div>';main.className='';void main.offsetWidth;main.className='fade'}
+function frame(s){run++;window.scrollTo(0,0);screen=s;$('header').innerHTML='<button class="logo" onclick="home()"><svg xmlns="http://www.w3.org/2000/svg" width="458" height="120" viewBox="0 0 458 120" role="img" aria-label="KuTrip"><g fill="#58e1d3" color="#58e1d3"><path d="M6 17 42 4v46L86 6h32L64 61l52 54H70L42 82v20L6 116Z"/><path d="M6 17 42 4v46L6 86Z" fill="#fff"/><path d="m42 82 22-21 52 54H70Z" fill="#208886"/></g><path transform="translate(144 13.5) scale(0.93)" d="M0 78.4 L0 0 L15.83 0 L15.83 34.81 L47.81 0 L69.09 0 L39.57 30.53 L70.7 78.4 L50.21 78.4 L28.66 41.6 L15.83 54.71 L15.83 78.4 ZM116.15 78.4 L116.15 69.89 C114.08 72.92 111.36 75.31 107.99 77.06 C104.63 78.81 101.07 79.68 97.33 79.68 C93.51 79.68 90.09 78.84 87.06 77.17 C84.03 75.49 81.84 73.14 80.48 70.11 C79.13 67.08 78.45 62.89 78.45 57.54 L78.45 21.6 L93.48 21.6 L93.48 47.7 C93.48 55.69 93.75 60.58 94.3 62.38 C94.86 64.18 95.86 65.61 97.33 66.66 C98.79 67.71 100.64 68.24 102.89 68.24 C105.45 68.24 107.75 67.53 109.79 66.12 C111.82 64.71 113.21 62.97 113.96 60.88 C114.71 58.8 115.08 53.69 115.08 45.56 L115.08 21.6 L130.11 21.6 L130.11 78.4 ZM163.42 78.4 L163.42 13.26 L140.16 13.26 L140.16 0 L202.46 0 L202.46 13.26 L179.25 13.26 L179.25 78.4 ZM220.91 78.4 L205.88 78.4 L205.88 21.6 L219.84 21.6 L219.84 29.68 C222.23 25.86 224.38 23.35 226.28 22.14 C228.19 20.93 230.36 20.32 232.78 20.32 C236.2 20.32 239.5 21.27 242.67 23.16 L238.02 36.26 C235.49 34.62 233.14 33.8 230.96 33.8 C228.86 33.8 227.08 34.38 225.61 35.53 C224.15 36.69 223 38.79 222.17 41.82 C221.33 44.85 220.91 51.19 220.91 60.86 ZM249.14 13.9 L249.14 0 L264.17 0 L264.17 13.9 ZM249.14 78.4 L249.14 21.6 L264.17 21.6 L264.17 78.4 ZM279.14 21.6 L293.16 21.6 L293.16 29.95 C294.97 27.09 297.43 24.78 300.53 22.99 C303.64 21.21 307.08 20.32 310.86 20.32 C317.45 20.32 323.05 22.91 327.65 28.07 C332.25 33.24 334.55 40.45 334.55 49.68 C334.55 59.16 332.23 66.53 327.59 71.79 C322.96 77.05 317.34 79.68 310.75 79.68 C307.61 79.68 304.77 79.06 302.22 77.81 C299.67 76.56 296.99 74.42 294.17 71.39 L294.17 100 L279.14 100 ZM294.01 49.04 C294.01 55.42 295.28 60.13 297.81 63.18 C300.34 66.23 303.42 67.75 307.06 67.75 C310.55 67.75 313.46 66.35 315.78 63.56 C318.09 60.76 319.25 56.17 319.25 49.79 C319.25 43.83 318.06 39.41 315.67 36.52 C313.28 33.64 310.32 32.19 306.79 32.19 C303.12 32.19 300.07 33.61 297.65 36.44 C295.22 39.28 294.01 43.48 294.01 49.04 Z" fill="#fff7eb"/></svg></button><nav>'+['Вслепую','По бюджету'].map((a,i)=>'<button class="'+(mode==i?'active':'')+'" onclick="mode='+i+';stats.event(&quot;mode_select&quot;);home()">'+icon(i?'wallet':'random')+a+'</button>').join('')+'</nav><div class="tools"><button aria-label="Как это работает" onclick="help()">'+icon('help')+'Как это работает</button><button aria-label="История" title="История" onclick="openDraws()">'+clockIcon+'История</button><button aria-label="Избранное" onclick="favorites()">'+icon('heart')+'Избранное'+(saved.length?' · '+saved.length:'')+'</button></div>';main.className='';void main.offsetWidth;main.className='fade'}
 $('#scenery').style.backgroundImage='linear-gradient(0deg,#090e15,transparent 58%),linear-gradient(90deg,#060c15f7,#0b142392 60%,#07142650),url('+pics[12]+')'
 function card(i){return '<div class="paper"><img alt="'+name(i)+'" src="'+(i===0?pics[11]:photo(i))+'"><div class="caption"><span style="font-size:'+(name(i).length>10?62:100)+'%">'+name(i)+'</span><svg viewBox="0 0 150 100"><circle cx="49" cy="50" r="44"/><circle cx="49" cy="50" r="38" stroke-dasharray="3 3"/><path d="M17 61 39 34 52 50 61 39 82 61ZM30 46l9 1 4-7M28 68h42M85 34q13-8 30 0t33 0m-63 10q13-8 30 0t33 0m-63 10q13-8 30 0t33 0m-63 10q13-8 30 0t33 0"/></svg></div></div>'}
 function stack(i){return '<div class="stack" style="--under:url('+pics[3]+');--other:url('+pics[1]+')">'+card(i)+'</div>'}
@@ -566,7 +582,7 @@ function openGuide(i){
 }
 
 function controls(){return '<div class="control"><div class="row budgetRow"><label for="budget">Бюджет поездки</label><div class="cost"><b class="value"></b>'+currencyPicker(f)+'</div></div><input id="budget" onchange="stats.event(&quot;budget_change&quot;,stats.prefs())" type="range" min="15" max="200" value="'+f.budget+'" oninput="f.budget=+this.value;resetRoute(f);update();sync()"><div class="row" id="budgetEdge">'+edges()+'</div><div class="interestLine"></div><div id="air"></div><div class="actions"><button class="outline" onclick="filters()">'+icon('filter')+'Фильтры</button><button class="main" id="start" onclick="go()"></button></div></div>'}
-function home(){resetRoute(f);frame('home');main.innerHTML='<section class="hero"><div><div class="tag">8 стран · 36 городов</div><h1>Путешествие<br><em>'+(mode?'по бюджету':'вслепую')+'</em></h1><div class="departure"><button class="chip" id="from" onclick="choosePort()">'+icon('plane')+origin(f)+' ⌄</button><button onclick="filters()">'+months[f.month]+' · '+guests(f)+' · '+nights(f)+'</button></div>'+controls()+'</div><div id="heroPic" style="display:contents"></div></section><div class="row"><h2>'+(mode?'Подходящие поездки':'Куда можно попасть')+'</h2><div class="row">'+['left','right'].map((k,j)=>'<button class="round" aria-label="'+(j?'Далее':'Назад')+'" onclick="document.querySelector(\'.rail\').scrollBy({left:'+(j?1:-1)+'*innerWidth*.58,behavior:\'smooth\'})">'+icon(k)+'</button>').join('')+'</div></div><div class="rail"></div>';update();remember()}
+function home(){activeDraw=null;resetRoute(f);frame('home');main.innerHTML='<section class="hero"><div><div class="tag">8 стран · 36 городов</div><h1>Путешествие<br><em>'+(mode?'по бюджету':'вслепую')+'</em></h1><div class="departure"><button class="chip" id="from" onclick="choosePort()">'+icon('plane')+origin(f)+' ⌄</button><button onclick="filters()">'+months[f.month]+' · '+guests(f)+' · '+nights(f)+'</button></div>'+controls()+'</div><div id="heroPic" style="display:contents"></div></section><div class="row"><h2>'+(mode?'Подходящие поездки':'Куда можно попасть')+'</h2><div class="row">'+['left','right'].map((k,j)=>'<button class="round" aria-label="'+(j?'Далее':'Назад')+'" onclick="document.querySelector(\'.rail\').scrollBy({left:'+(j?1:-1)+'*innerWidth*.58,behavior:\'smooth\'})">'+icon(k)+'</button>').join('')+'</div></div><div class="rail"></div>';update();remember()}
 function tile(i){return '<button class="tile" onclick="enterCity('+i+')"><img src="'+photo(i)+'" alt=""><small>'+country(i)+'</small><b>'+name(i)+'</b><span>от '+money(min(i))+'</span><small>Дорога от '+money(fare(i,f))+'</small></button>'}
 function update(){let a=choices(f);$('.value').textContent='до '+money(f.budget);$('#budget').style.setProperty('--fill',(f.budget-15)/1.85+'%');$('#start').innerHTML=!a.length?'Изменить условия':mode?'Подобрать · '+a.length:icon('random')+'Куда меня занесёт?';$('.interestLine').innerHTML=f.topics.map(k=>'<button class="chip active" onclick="filters()">'+interests[k]+(k===0&&f.coast?' · '+f.coast+'-я линия':'')+'</button>').join('')
 $('#air').textContent=a.length?'Дорога и отель · '+persons(f)+' чел.':'Увеличьте бюджет или измените фильтры'
@@ -584,10 +600,10 @@ return '<details '+(i===0?'open':'')+'><summary>'+['Куда хочу','Уже �
 
 function toggle(b,j){let k=b.dataset.group,v=groups[k][j];draft[k]=draft[k].includes(v)?draft[k].filter(q=>q!==v):[...draft[k],v];b.classList.toggle('active');if(k!=='avoid')$('#qty'+k).textContent=draft[k].length||'';count()}
 function applyFilters(){exitPanel(()=>{f=draft;stats.filtersApplied();screen==='list'?list():home()})}
-function go(replay){
+function go(replay){if(!restoring)activeDraw=null;
 if(!restoring)resetRoute(f);let a=choices(f);if(!a.length)return filters()
 if(mode){sort=0;a.sort((i,j)=>min(i)-min(j))}
-if(!restoring)stats.start();let reported=restoring;function resultShown(){if(!reported){reported=true;stats.event(mode?'budget_result':'blind_result',{Город:name(winner)})}}
+if(!restoring)stats.start();let reported=restoring;function resultShown(){if(!reported){reported=true;if(!mode)logDraw(winner);stats.event(mode?'budget_result':'blind_result',{Город:name(winner)})}}
 let pool=a.filter(i=>i!==last)
 let winner=Number.isInteger(replay)?replay:mode?a[0]:(pool.length?pool[Math.floor(Math.random()*pool.length)]:a[0])
 if(!mode)last=winner
@@ -644,7 +660,7 @@ requestAnimationFrame(animate)}
 
 if(reduced){$('.spin h2').innerHTML='<button class="main" id="play">Запустить веер</button>';$('#play').onclick=play}else play()
 }
-function list(){resetRoute(f);frame('list');let a=choices(f).sort((i,j)=>sort===2?name(i).localeCompare(name(j),'ru'):(min(i)-min(j))*(sort?-1:1))
+function list(){activeDraw=null;resetRoute(f);frame('list');let a=choices(f).sort((i,j)=>sort===2?name(i).localeCompare(name(j),'ru'):(min(i)-min(j))*(sort?-1:1))
 main.innerHTML='<h2>Поездки до '+money(f.budget)+'</h2><p>'+info(f)+' · Дорога и отель</p><div class="row toolbar"><button onclick="home()">Изменить бюджет</button><button class="outline" onclick="filters()">'+icon('filter')+'Фильтры</button><select aria-label="Сортировка" onchange="sort=+this.value;list()">'+['Сначала дешевле','Сначала дороже','По названию'].map((v,i)=>'<option value="'+i+'" '+(sort===i?'selected':'')+'>'+v+'</option>').join('')+'</select></div><div class="grid">'+a.map(tile).join('')+'</div>'+(a.length?'':'<p>Нет подходящих поездок. Измените бюджет или фильтры.</p>');remember()}
 let current
 function detail(i,j=-1){let scrollRoom=document.querySelector(".rooms")?.scrollTop||0;let offset=screen==="detail"&&current?.i===i?scrollY:0;if(screen!=='detail')back=screen==='list'?'list':screen==='spin'?'spin':'home';frame('detail');let hs=hotels(i,f),h=hs.find(v=>v.j===j);current={i,j,f:structuredClone(f)}
@@ -653,20 +669,86 @@ const same=(a,b)=>a.i===b.i&&a.j===b.j&&info(a.f)===info(b.f)&&routeIndex(a.i,a.
 function persist(){try{localStorage.kudatrips=JSON.stringify(saved)}catch{}}
 function saveTrip(){if(!saved.some(s=>same(s,current))){saved.unshift(current);stats.event('favorite_add',{Город:name(current.i)})}persist();detail(current.i,current.j);favorites()}
 function favorites(){stats.event('favorites_open');modal('Избранное',saved.map(({i,j,f},k)=>{let h=hotels(i,f).find(q=>q.j===j);return '<div class="row"><button class="hotel" onclick="openTrip('+k+')"><img alt="" src="'+photo(i)+'"><div><b>'+name(i)+' · '+h.title+'</b><br><small>'+info(f)+'</small><br><span>'+money(h.price+fare(i,f),f)+'</span></div></button><button aria-label="Удалить" onclick="removeTrip('+k+')">'+icon('close')+'</button></div>'}).join('')||'<p>Здесь появятся сохранённые поездки. Выберите отель и нажмите «Сохранить».</p>')}
-function openTrip(k){exitPanel(()=>{let s=saved[k];f=structuredClone(s.f);detail(s.i,s.j)})}
+function openTrip(k){exitPanel(()=>{activeDraw=null;let s=saved[k];f=structuredClone(s.f);detail(s.i,s.j)})}
 function removeTrip(k){stats.event('favorite_remove',{Город:name(saved[k].i)});saved.splice(k,1);persist();if(screen==='detail')detail(current.i,current.j);else $('.tools button:last-child').innerHTML=icon('heart')+'Избранное'+(saved.length?' · '+saved.length:'');favorites()}
 dlg.onclick=e=>{if(e.target===dlg&& !dlg.matches(':hover'))dlg.close()}
-function readTrips(){
+const logKey='kutrip.draws.v1',logLimit=30
+let activeDraw=null,drawsLog=[],logStored=true
+function readLog(){
+ if(!logStored)return
+ try{drawsLog=readTrips(JSON.parse(localStorage.getItem(logKey)||'[]'),true).slice(0,logLimit)}
+ catch{logStored=false}
+}
+function persistLog(){
+ try{localStorage.setItem(logKey,JSON.stringify(drawsLog));logStored=true}
+ catch{logStored=false}
+}
+function logDraw(i){
+ readLog()
+ activeDraw=crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2)
+ const x=structuredClone(f)
+ x.route=routeIndex(i,x);x.routeCity=i
+ drawsLog.unshift({id:activeDraw,at:Date.now(),i,j:-1,f:x})
+ drawsLog.length=Math.min(drawsLog.length,logLimit)
+ persistLog();sync()
+ if(dlg.open&&$('.drawList'))openDraws()
+}
+function updateDraw(i,j){
+ if(!activeDraw||restoring)return
+ readLog()
+ const row=drawsLog.find(a=>a.id===activeDraw&&a.i===i)
+ if(!row)return
+ row.j=j;row.f=structuredClone(f);persistLog()
+}
+function resumeDraw(key){
+ const item=drawsLog.find(r=>r.id===key)
+ if(!item)return
+ exitPanel(()=>{
+  activeDraw=item.id;mode=0;last=chosen=item.i;f=structuredClone(item.f)
+  const dest={...stateNow(),view:'detail',mode:0,back:'home',city:item.i,hotel:item.j,top:0,rooms:0}
+  history.pushState(dest,'')
+  restoring=true
+  try{back='home';detail(item.i,item.j);scrollTo(0,0);$('.rooms').scrollTop=0}finally{restoring=false}
+  stats.event('history_reopen',{Город:name(item.i)})
+ })
+}
+function openDraws(){
+ readLog()
+ const rows=drawsLog.map(({i,j,at,f:x},k)=>{
+  const choices=hotels(i,x),h=choices.find(v=>v.j===j)
+  const date=new Date(at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
+  return `<div class="past"><button class="reopen" onclick="resumeDraw(drawsLog[${k}].id)"><img src="${i===0?pics[11]:photo(i)}" alt=""><div><small>${date}</small><b>${name(i)}</b><span>${info(x).replace(/(\d+) /g,"$1 ")}</span><strong>${h?'':'от '}${money(fare(i,x)+(h||choices[0]).price,x)}${h?' · '+h.title:''}</strong></div></button><button aria-label="Убрать из истории — ${name(i)}" onclick="forgetDraw(${k})">${icon('close')}</button></div>`
+ }).join('')
+ modal('История',`<section class="drawList"><p>${logStored?'Последние 30 розыгрышей в этом браузере.':'Хранилище недоступно. История сохранится только до закрытия страницы.'}</p>
+ ${rows||'<div class="noDraws">'+clockIcon+'<b>Здесь появятся выпавшие города</b><p>Запустите подбор вслепую. Каждую поездку можно будет открыть снова.</p></div>'}
+ ${rows?'<div class="logBottom"><button class="outline" onclick="askClear()">Очистить историю</button></div>':''}</section>`)
+ dlg.scrollTop=0
+}
+function forgetDraw(k){
+ const pos=dlg.scrollTop,id=drawsLog[k]?.id
+ readLog();drawsLog=drawsLog.filter(a=>a.id!==id);persistLog();openDraws();dlg.scrollTop=pos
+}
+function askClear(){
+ $('.logBottom').innerHTML='<p>Удалить все розыгрыши? Избранное сохранится.</p><button class="outline" onclick="openDraws()">Отмена</button> <button class="outline" onclick="clearDraws()">Удалить все</button>'
+ dlg.scrollTop=dlg.scrollHeight
+}
+function clearDraws(){drawsLog=[];persistLog();openDraws()}
+const clockIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.4 7M3 5v6h6M12 7v5l3 2"/></svg>'
+
+
+
+function readTrips(input,log=false){
 try{
-let rows=JSON.parse(localStorage.kudatrips||'[]')
+let rows=log?input:JSON.parse(localStorage.kudatrips||'[]')
 if(!Array.isArray(rows))return []
 return rows.filter(row=>{
 if(!row||!Number.isInteger(row.i)||!data[row.i]||!Number.isInteger(row.j))return false
+if(log&&(typeof row.id!=='string'||!Number.isSafeInteger(row.at)||row.at<0||row.at>8640000000000000))return false
 let x=row.f={...defaults(),...row.f};if(!Number.isInteger(x.children)||x.children<0||x.children>4||!Object.hasOwn(rates,x.currency)||typeof x.currency!=='string'||![0,1,2,3].includes(x.coast)||![0,1].includes(x.route)||!Number.isInteger(x.routeCity)||!Array.isArray(x.topics)||!x.topics.every(v=>Number.isInteger(v)&&interests[v]))return false
 if(!x||!Number.isInteger(x.origin)||!ports[x.origin]||!Number.isInteger(x.budget)||x.budget<15||x.budget>200||![1,2,3,4].includes(x.people)||![2,3,4,5,6,7,10,14].includes(x.nights)||![0,1,2,3].includes(x.month)||![8,8.5,9].includes(x.rating))return false
 if(Array.isArray(x.avoid))x.avoid=x.avoid.filter(k=>groups.avoid.includes(k))
-return Object.keys(groups).every(k=>Array.isArray(x[k])&&x[k].every(v=>groups[k].includes(v)))&&hotels(row.i,x).some(h=>h.j===row.j)
-}).map(({i,j,f})=>({i,j,f:Object.fromEntries(Object.keys(defaults()).map(k=>[k,f[k]]))}))
+return Object.keys(groups).every(k=>Array.isArray(x[k])&&x[k].every(v=>groups[k].includes(v)))&&hotels(row.i,x).some(h=>(log&&row.j===-1)||h.j===row.j)
+}).map(({i,j,f,id,at})=>({i,j,...(log?{id,at}:{}),f:Object.fromEntries(Object.keys(defaults()).map(k=>[k,f[k]]))}))
 }catch{return []}}
 const reviewBox=$('#review'), survey=$('#survey'),deliver=$('#deliver'),receipt=$('#receipt')
 const formEndpoint=document.querySelector('meta[name=feedback-endpoint]').content.trim()
@@ -718,7 +800,7 @@ finally{clearTimeout(timeout)}
 let restoring=false,chosen=-1,navReady=false,taskAfterClose=null
 history.scrollRestoration='manual'
 function stateNow(){
-return {ku:1,view:screen,mode,f:structuredClone(f),last,sort,back,chosen,hotel:screen==='detail'?current.j:-1,city:screen==='detail'?current.i:-1,top:scrollY,rail:$('.rail')?.scrollLeft||0,rooms:$('.rooms')?.scrollTop||0}
+return {ku:1,draw:activeDraw,view:screen,mode,f:structuredClone(f),last,sort,back,chosen,hotel:screen==='detail'?current.j:-1,city:screen==='detail'?current.i:-1,top:scrollY,rail:$('.rail')?.scrollLeft||0,rooms:$('.rooms')?.scrollTop||0}
 }
 function sync(){if(navReady&&!restoring&&!history.state?.overlay)history.replaceState(stateNow(),'')}
 function remember(){stats.view();
@@ -752,7 +834,7 @@ return
 restoring=true
 try{
 if(a.overlay){history.back();return}
-f=structuredClone(a.f);mode=a.mode;sort=a.sort;last=a.last;back=a.back;chosen=a.chosen
+activeDraw=a.draw||null;f=structuredClone(a.f);mode=a.mode;sort=a.sort;last=a.last;back=a.back;chosen=a.chosen
 if(a.view==='detail'){detail(a.city,a.hotel);back=a.back}
 else if(a.view==='spin')go(a.chosen)
 else if(a.view==='list')list()
