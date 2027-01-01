@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dlTQlUov93HQiPx1ksYZHzpF3EgStjfIYF8Gy6FtRII=' https://mc.yandex.ru/metrika/tag.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://mc.yandex.ru https://mc.yandex.com; connect-src https://formspree.io/f/xgaydgyd https://kutrip-api.zhvgzhvg73.workers.dev/flights https://mc.yandex.ru https://mc.yandex.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta property="og:image" content="https://bobbiekanob.github.io/kutrip/social.jpg"><meta property="og:title" content="KuTrip · Куда меня занесёт?"><meta name="description" content="Задайте бюджет и даты, откройте случайный город или угадайте его по подсказкам вместе с друзьями."><meta name="viewport" content="width=device-width,initial-scale=1"><title>KuTrip · Навстречу открытиям</title><style>:root{--cover:url(v2/bg.webp)}
+<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LxmDs51OLuNgG1UP78cRng6mDUPNrEfwKVBAVkuLvNg=' https://mc.yandex.ru/metrika/tag.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://mc.yandex.ru https://mc.yandex.com; connect-src https://formspree.io/f/xgaydgyd https://kutrip-api.zhvgzhvg73.workers.dev/flights https://mc.yandex.ru https://mc.yandex.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta property="og:image" content="https://bobbiekanob.github.io/kutrip/social.jpg"><meta property="og:title" content="KuTrip · Куда меня занесёт?"><meta name="description" content="Задайте бюджет и даты, откройте случайный город или угадайте его по подсказкам вместе с друзьями."><meta name="viewport" content="width=device-width,initial-scale=1"><title>KuTrip · Навстречу открытиям</title><style>:root{--cover:url(v2/bg.webp)}
 @font-face{font-family:I;src:url(inter-cyrillic.woff2);unicode-range:U+0400-052F}@font-face{font-family:I;src:url(inter-latin.woff2)}
 *{box-sizing:border-box}body{margin:0;display:flex;align-items:center;justify-content:center;gap:40px;height:960px;font:500 17px I;background:#dedfdb;color:var(--ink);--ink:#351936;--pop:#daff54;--paper:#fffbee}
 main{width:1350px;height:850px;position:relative;overflow:hidden;border-radius:22px;background:var(--paper);box-shadow:0 12px 30px #27231d26}
@@ -123,11 +123,11 @@ const mem={},get=(k,f)=>{try{return JSON.parse(localStorage.getItem('kuP'+k))??m
 let fav=get('fav',[]),past=get('past',[]),trip,answer=-1,step=0,scene='',room=null,timer,frame,playing=false,participant='',last='',cfg={port:0,date:new Date(Date.now()+14*864e5).toISOString().slice(0,10),nights:5,people:2,kids:0,ride:0,budget:90000,topic:-1},draft,filterMode=false
 function fit(){main.className=innerWidth<925?'m':'d'}fit();addEventListener('resize',fit)
 function page(cls,title,sub,html,back='',action='home'){
- clearInterval(timer);cancelAnimationFrame(frame);dlg.close();scene=cls;document.body.className=cls
+ clearInterval(timer);cancelAnimationFrame(frame);dlg.close();scene=cls;promptState.entered=performance.now();document.body.className=cls
  main.innerHTML=navbar+(title?'<h1>'+title+'</h1><div class="sub">'+sub+'</div>':'')+html+(back?btn(action,svg('M21 12H3M10 5 3 12l7 7')+back,'back'):'')
  main.querySelectorAll('[data-act]:not(button)').forEach(x=>{x.tabIndex=0;x.role='button'});scrollTo(0,0);viewStats()}
 function popup(title,html){if($('.scan')&&dlg.open)cancelScan();dlg.innerHTML=btn('close','×','close')+'<h2>'+title+'</h2>'+html;dlg.showModal();dlg.scrollTop=0}
-function home(){const askNow=scene==='result'&&!get('asked',false);if(askNow){put('asked',true);setTimeout(()=>{if(scene==='v1'&&!dlg.open)feedback()},350)}playing=false;room=null;history.replaceState(null,'',location.href.split('#')[0]);page('v1','','','<section><h1>Навстречу<br>открытиям</h1><p>Иногда лучшие путешествия<br>начинаются со слов <span style="white-space:nowrap">«А давай куда-нибудь?»</span></p><div class="actions">'+btn('setup','Куда меня занесёт? '+arrow)+btn('budget','По бюджету','link')+'</div></section><button class="explore" data-act="explore"><span>↓</span>Идеи для поездки</button>')}
+function home(){playing=false;room=null;history.replaceState(null,'',location.href.split('#')[0]);page('v1','','','<section><h1>Навстречу<br>открытиям</h1><p>Иногда лучшие путешествия<br>начинаются со слов <span style="white-space:nowrap">«А давай куда-нибудь?»</span></p><div class="actions">'+btn('setup','Куда меня занесёт? '+arrow)+btn('budget','По бюджету','link')+'</div></section><button class="explore" data-act="explore"><span>↓</span>Идеи для поездки</button>')}
 function list(arr){return arr.map(i=>btn('city'+i,'<div class="thumb" style="'+bg(i)+'"></div><div>'+nameOf(i)+'<br><small>'+country(i)+'<br>'+(cfg.ride?rides[cfg.ride]+' · '+duration(minutes(i,cfg,cfg.ride))+' · ≈ '+money(price(i)):via[i]===ports[cfg.port][0]?'Наземный маршрут':airParts(i,cfg).complete?'Перелёт и отель ≈ '+money(price(i)):'Проверить цену на даты')+'</small></div>'+arrow,'item')).join('')||'<p>Здесь пока пусто.</p>'}
 function showNav(i){popup(menu[i],i===0?'<p>1. Выберите город отправления, даты и бюджет на всю компанию.</p><p>2. Откройте город сразу, угадайте его по трём подсказкам или сыграйте вместе.</p><p>3. Посмотрите путеводитель и отели. В режиме «По бюджету» все подходящие города видны сразу.</p><p>Для самолёта ищем ранее найденные билеты на ваши даты. Жильё и наземный транспорт оцениваем приблизительно. Проверьте стоимость перед бронированием.</p>'+btn('setup','Начать'):list([[],ids,fav,past][i]))}
 const rides=['Самолёт','Поезд','Автобус','Автомобиль']
@@ -486,9 +486,9 @@ $('.spin').innerHTML=seq.map(i=>i===null?'<article class="secretCard">?</article
 let cards=[...$('.spin').children],start=performance.now()
 function move(t){let p=Math.min(1,(t-start)/4300),pos=19-16*(1-p)**2.1
 cards.forEach((c,j)=>{let x=pos-j,d=Math.abs(x);c.style.visibility=d>3.5?'hidden':'visible';if(d>3.5)return;c.style.zIndex=Math.round(100-d*20);c.style.transform='translate(-50%,-50%) translate('+x*68+'%,'+d*d*10+'%) rotate('+x*14+'deg) scale('+(1-d*.135)+')'})
-if(t-start<4950)frame=requestAnimationFrame(move);else if(!staleDraw())result(trip.i,msg)}
+if(t-start<4950)frame=requestAnimationFrame(move);else if(!staleDraw())revealed(trip.i,msg)}
 frame=requestAnimationFrame(move)}
-function result(i,msg='',score=''){last=[i,msg,score];past=[i,...past.filter(x=>x!==i)].slice(0,20);put('past',past)
+function revealed(...args){promptState.draws++;result(...args)}function result(i,msg='',score=''){last=[i,msg,score];past=[i,...past.filter(x=>x!==i)].slice(0,20);put('past',past)
 let n=notes[i],rate=stayFor(i,cfg),hs=rate?hotels[i].filter(h=>h[0]===rate.id):hotels[i]
 page('result',nameOf(i),msg||country(i),'<div class="panel"><div class="photo" style="'+bg(i)+'"></div><div class="content">'+score+'<div class="label">'+country(i)+' · '+cfg.date.split('-').reverse().join('.')+'</div><h2 id="tripAmount" style="margin-top:12px">'+heading(i,cfg)+'</h2><p class="small">'+ports[cfg.port][0]+' → '+nameOf(i)+' · '+cfg.people+' взр.'+(cfg.kids?' · '+cfg.kids+' дет.':'')+' · '+cfg.nights+' ноч.<br>Дорога и проживание для всей группы.</p><div id="airData" aria-live="polite"></div><div id="rideResult">'+rideUI([i],cfg,false)+bill(i,cfg)+'</div>'+btn('save',(fav.includes(i)?'♥ В избранном':'♡ В избранное'),'pill')+'<details><summary>Что посмотреть</summary>'+gallery(i,0,3)+'</details><details><summary>Что попробовать</summary>'+gallery(i,3,5)+'</details><details><summary>Посмотреть отели</summary><p class="small">'+(rate?'Цена из подбора · за все ночи на всех. Тариф может измениться.':'Цена за ночь из каталога. Наличие и тариф на ваши даты уточните у партнёра.')+'</p>'+hs.map(h=>'<p class="small"><a target="_blank" rel="noopener noreferrer" href="'+esc(h[3])+'">'+esc(h[1])+' ↗</a><br>★ '+h[5]+(rate?' · '+money(rate.total)+' за весь срок':h[4]>0?' · ≈ '+money(h[4]):'')+'</p>').join('')+(hs.length?'':'Нет отелей с подтверждённой оценкой 8+.')+'</details>'+btn('shareTrip','Поделиться поездкой','pill')+'<div class="ask">Как вам подбор? '+btn('feedback','Оставить отзыв','link')+'</div>'+btn('setup','Ещё путешествие '+arrow)+'</div></div>','На главную');loadFares(i,cfg)}
 function join(create){if(create&&staleDraw())return;popup(create?'Игра с друзьями':'Следующий игрок','<p>'+(online?'Укажите псевдоним. Имя видно в комнате. После игры откроются ответы, город отправления, даты, состав группы, транспорт и бюджет организатора.':'Играйте по очереди на одном устройстве или в нескольких вкладках этого браузера.')+'</p><form id="signup"><label>Имя<input required maxlength="20" id="who" placeholder="Например, Саша" autocomplete="off"></label>'+(create?'<label>Время на игру<select id="duration"><option value="180">3 минуты</option><option value="600">10 минут</option><option value="30">30 секунд</option></select></label>':'')+'<button class="cta">'+(create?'Создать игру':'Угадать город')+arrow+'</button></form>')
@@ -500,7 +500,7 @@ participant=s;playing=true;answer=-1;step=0;clue()}}
 function lobby(){if(online)return remoteLobby();playing=false;room=get(room.id,room)
 page('s3','Игра с друзьями','Передавайте устройство по кругу.','<div class="panel"><div class="photo"><div class="label">До раскрытия города</div><div class="time"></div></div><div class="content"><h2>Участники игры · '+room.players.length+'</h2>'+room.players.map(p=>'<div class="player"><span>'+esc(p.s[0])+'</span>'+esc(p.s)+'<small>'+lock+'Ответ скрыт</small></div>').join('')+btn('add',group+'Добавить игрока')+'<div style="text-align:center">'+btn('finish','Раскрыть сейчас','more')+'</div></div></div>','На главную');timer=setInterval(tick,300);tick()}
 function tick(){if(!room)return;if(online)return remoteTick();let r=get(room.id,room),left=Math.ceil((r.end-Date.now())/1000)
-if(left<=0){clearInterval(timer);room=r;playing=false;let lines=r.players.map(p=>'<p class="small">'+(p.x===trip.i?'✓ ':'')+esc(p.s)+' — '+nameOf(p.x)+'</p>').join(''),win=r.players.filter(p=>p.x===trip.i).length;return result(trip.i,'Угадали город · '+win+' из '+r.players.length,'<h2>Ответы друзей</h2>'+lines+'<hr>')}
+if(left<=0){clearInterval(timer);room=r;playing=false;let lines=r.players.map(p=>'<p class="small">'+(p.x===trip.i?'✓ ':'')+esc(p.s)+' — '+nameOf(p.x)+'</p>').join(''),win=r.players.filter(p=>p.x===trip.i).length;return revealed(trip.i,'Угадали город · '+win+' из '+r.players.length,'<h2>Ответы друзей</h2>'+lines+'<hr>')}
 if(scene==='s3'){if(room.players.length!==r.players.length)return lobby()
 $('.time').innerHTML=[Math.floor(left/60),left%60].map((n,i)=>'<div><b>'+String(n).padStart(2,'0')+'</b>'+(i?'секунд':'минут')+'</div>').join('')}}
 function check(){if(answer<0||(!playing&&staleDraw()))return;if(!playing)return spin(answer===trip.i?'Верно! Вы угадали город.':'Ваш ответ — '+nameOf(answer)+'. Посмотрим, что выпало!')
@@ -563,7 +563,7 @@ function roster(){if($('#roster'))$('#roster').innerHTML=room.players.map(p=>'<d
 function revealRoom(r){
  clearInterval(timer);playing=false;trip.i=r.i;cfg=r.cfg
  const winners=r.players.filter(p=>p.x===r.i).length
- result(r.i,'Угадали город · '+winners+' из '+r.players.length,'<h2>Ответы друзей</h2>'+r.players.map(p=>'<p class="small">'+(p.x===r.i?'✓ ':'')+esc(p.s)+' — '+nameOf(p.x)+'</p>').join('')+'<hr>')
+ revealed(r.i,'Угадали город · '+winners+' из '+r.players.length,'<h2>Ответы друзей</h2>'+r.players.map(p=>'<p class="small">'+(p.x===r.i?'✓ ':'')+esc(p.s)+' — '+nameOf(p.x)+'</p>').join('')+'<hr>')
 }
 async function remoteTick(){
  let left=Math.max(0,Math.ceil((room.end-Date.now()-offset)/1000))
@@ -605,7 +605,7 @@ function consent(yes){
  if(yes)enableStats()
  else if(metrics){window.ym(116518606,'destruct');metrics=false;location.reload()}
 }
-function feedback(){
+function feedback(){put('asked',true)
  track('feedback_open')
  popup('Как вам KuTrip?',`<form id="review">
  <fieldset><legend>Хотели бы попробовать ещё раз?</legend>
@@ -646,6 +646,32 @@ let choice=null
 try{choice=localStorage.getItem(metricKey)}catch{}
 $('#notice').hidden=!!choice
 if(choice==='yes')enableStats()
+
+
+const promptState={draws:0,active:0,entered:0,activity:-Infinity,previous:performance.now()}
+function noteActivity(){
+ const now=performance.now()
+ if(now-promptState.activity>30000)promptState.previous=now
+ promptState.activity=now
+}
+for(const type of ['pointerdown','keydown','wheel','touchmove','click'])document.addEventListener(type,noteActivity,{passive:true,capture:true})
+document.addEventListener('visibilitychange',()=>{
+ promptState.previous=performance.now()
+ if(document.hidden)promptState.activity=-Infinity
+ else noteActivity()
+})
+function checkPrompt(now=performance.now()){
+ const p=promptState,elapsed=now-p.previous
+ p.previous=now
+ if(document.hidden||now-p.activity>30000)return
+ if(elapsed>0&&elapsed<2000)p.active+=elapsed
+ if(p.draws<2&&p.active<120000)return
+ if(!['v1','result'].includes(scene)||dlg.open||!$('#notice').hidden||feedbackBusy)return
+ if(now-p.entered<5000||now-p.activity<1500||document.activeElement?.matches('input,select,textarea,[contenteditable]'))return
+ if(!get('asked',false))feedback()
+ clearInterval(promptInterval)
+}
+const promptInterval=setInterval(checkPrompt,500)
 
 
 const destinations=[
