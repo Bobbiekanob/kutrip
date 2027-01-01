@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LxmDs51OLuNgG1UP78cRng6mDUPNrEfwKVBAVkuLvNg=' https://mc.yandex.ru/metrika/tag.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://mc.yandex.ru https://mc.yandex.com; connect-src https://formspree.io/f/xgaydgyd https://kutrip-api.zhvgzhvg73.workers.dev/flights https://mc.yandex.ru https://mc.yandex.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta property="og:image" content="https://bobbiekanob.github.io/kutrip/social.jpg"><meta property="og:title" content="KuTrip · Куда меня занесёт?"><meta name="description" content="Задайте бюджет и даты, откройте случайный город или угадайте его по подсказкам вместе с друзьями."><meta name="viewport" content="width=device-width,initial-scale=1"><title>KuTrip · Навстречу открытиям</title><style>:root{--cover:url(v2/bg.webp)}
+<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZMEMdVXbk5y1hnP+YQaVNRszYH3eVfsR8jND5ig25OQ=' https://mc.yandex.ru/metrika/tag.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://mc.yandex.ru https://mc.yandex.com; connect-src 'self' https://formspree.io/f/xgaydgyd https://kutrip-api.zhvgzhvg73.workers.dev/flights https://mc.yandex.ru https://mc.yandex.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="canonical" href="https://kutrip.pages.dev/"><meta property="og:url" content="https://kutrip.pages.dev/"><meta property="og:image" content="https://kutrip.pages.dev/social.jpg"><meta property="og:title" content="KuTrip · Куда меня занесёт?"><meta name="description" content="Задайте бюджет и даты, откройте случайный город или угадайте его по подсказкам вместе с друзьями."><meta name="viewport" content="width=device-width,initial-scale=1"><title>KuTrip · Навстречу открытиям</title><style>:root{--cover:url(v2/bg.webp)}
 @font-face{font-family:I;src:url(inter-cyrillic.woff2);unicode-range:U+0400-052F}@font-face{font-family:I;src:url(inter-latin.woff2)}
 *{box-sizing:border-box}body{margin:0;display:flex;align-items:center;justify-content:center;gap:40px;height:960px;font:500 17px I;background:#dedfdb;color:var(--ink);--ink:#351936;--pop:#daff54;--paper:#fffbee}
 main{width:1350px;height:850px;position:relative;overflow:hidden;border-radius:22px;background:var(--paper);box-shadow:0 12px 30px #27231d26}
@@ -203,7 +203,7 @@ async function routeCache({origin,destination,out,query},signal){
  let cache=airCache.get(query)
  if(!cache||cache.expiry<Date.now()+20000){
  airCache.delete(query)
- const response=await fetch('https://kutrip-api.zhvgzhvg73.workers.dev/flights?'+query,{credentials:'omit',referrerPolicy:'no-referrer',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(17500)]):AbortSignal.timeout(17500)})
+ const response=await fetch((location.hostname==='bobbiekanob.github.io'?'https://kutrip-api.zhvgzhvg73.workers.dev/flights?':'/api/flights?')+query,{credentials:'omit',referrerPolicy:'no-referrer',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(17500)]):AbortSignal.timeout(17500)})
  if(!response.ok)throw Object.assign(Error(),{status:response.status})
  const payload=await response.json()
  if(payload.origin!==origin||payload.destination!==destination||!Array.isArray(payload.flights))throw Error()
@@ -588,7 +588,7 @@ const metricKey='kutrip.metrics.v1'
 let metrics=false,feedbackBusy=false
 function track(action){if(metrics)window.ym(116518606,'reachGoal',action)}
 function enableStats(){
- if(metrics||location.hostname!=='bobbiekanob.github.io')return
+ if(metrics||!['kutrip.pages.dev','bobbiekanob.github.io'].includes(location.hostname))return
  metrics=true
  window.ym=window.ym||function(){(window.ym.a=window.ym.a||[]).push(arguments)}
  window.ym.l=Date.now()
@@ -598,7 +598,7 @@ function enableStats(){
  window.ym(116518606,'init',{webvisor:false,clickmap:false,trackLinks:false,accurateTrackBounce:true,defer:true})
  viewStats()
 }
-function viewStats(){if(metrics)window.ym(116518606,'hit',location.origin+'/kutrip/'+(scene==='v1'?'':scene==='result'?'city/'+last[0]:scene))}
+function viewStats(){if(metrics)window.ym(116518606,'hit',location.origin+(location.hostname==='kutrip.pages.dev'?'/':'/kutrip/')+(scene==='v1'?'':scene==='result'?'city/'+last[0]:scene))}
 function consent(yes){
  try{localStorage.setItem(metricKey,yes?'yes':'no')}catch{}
  $('#notice').hidden=true
@@ -633,7 +633,7 @@ function feedback(){put('asked',true)
  }
 }
 Object.assign(actions,{feedback,privacy:()=>$('#notice').hidden=false,yes:()=>consent(true),no:()=>consent(false),shareTrip:async()=>{
- const i=last[0],url=location.origin+'/kutrip/s/'+i+'.html',text='Мне выпал город '+nameOf(i)+'! '+$('#tripAmount').innerText+'. Куда занесёт тебя?'
+ const i=last[0],url='https://kutrip.pages.dev/s/'+i,text='Мне выпал город '+nameOf(i)+'! '+$('#tripAmount').innerText+'. Куда занесёт тебя?'
  try{if(navigator.share)await navigator.share({title:'KuTrip',text,url});else{await navigator.clipboard.writeText(text+' '+url);popup('Ссылка скопирована','<p>Вставьте её в сообщение друзьям.</p>')}}catch(e){if(e.name!=='AbortError')popup('Поделиться','<input readonly value="'+esc(text+' '+url)+'">')}
 }})
 document.addEventListener('click',e=>{
