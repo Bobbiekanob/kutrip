@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lracgkH8ol0NRedxz9hJ2+rSmYCJQ1ICSxx7RvnnFgQ=' https://mc.yandex.ru/metrika/tag.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://mc.yandex.ru https://mc.yandex.com; connect-src 'self' https://formspree.io/f/xgaydgyd https://kutrip-api.zhvgzhvg73.workers.dev/flights https://mc.yandex.ru https://mc.yandex.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="canonical" href="https://kutrip.pages.dev/"><meta property="og:url" content="https://kutrip.pages.dev/"><meta property="og:image" content="https://kutrip.pages.dev/social.jpg"><meta property="og:title" content="KuTrip · Куда меня занесёт?"><meta name="description" content="Задайте бюджет и даты, откройте случайный город или угадайте его по подсказкам вместе с друзьями."><meta name="viewport" content="width=device-width,initial-scale=1"><title>KuTrip · Навстречу открытиям</title><style>:root{--cover:url(v2/bg.webp)}
+<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ypOStS7wE28HFeUwn0nJU6+SwqjAkFty2baZQTc/eo8=' https://mc.yandex.ru/metrika/tag.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://mc.yandex.ru https://mc.yandex.com; connect-src 'self' https://formspree.io/f/xgaydgyd https://kutrip-api.zhvgzhvg73.workers.dev/flights https://mc.yandex.ru https://mc.yandex.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="canonical" href="https://kutrip.pages.dev/"><meta property="og:url" content="https://kutrip.pages.dev/"><meta property="og:image" content="https://kutrip.pages.dev/social.jpg"><meta property="og:title" content="KuTrip · Куда меня занесёт?"><meta name="description" content="Задайте бюджет и даты, откройте случайный город или угадайте его по подсказкам вместе с друзьями."><meta name="viewport" content="width=device-width,initial-scale=1"><title>KuTrip · Навстречу открытиям</title><style>:root{--cover:url(v2/bg.webp)}
 @font-face{font-family:I;src:url(inter-cyrillic.woff2);unicode-range:U+0400-052F}@font-face{font-family:I;src:url(inter-latin.woff2)}
 *{box-sizing:border-box}body{margin:0;display:flex;align-items:center;justify-content:center;gap:40px;height:960px;font:500 17px I;background:#dedfdb;color:var(--ink);--ink:#351936;--pop:#daff54;--paper:#fffbee}
 main{width:1350px;height:850px;position:relative;overflow:hidden;border-radius:22px;background:var(--paper);box-shadow:0 12px 30px #27231d26}
@@ -158,7 +158,8 @@ function geoDistance([a,b],[x,y]){
  const rad=Math.PI/180
  return 12742*Math.asin(Math.sqrt(Math.sin((x-a)*rad/2)**2+Math.cos(a*rad)*Math.cos(x*rad)*Math.sin((y-b)*rad/2)**2))
 }
-const via={38:'Минск',39:'Минск',44:'Махачкала',45:'Минеральные Воды',47:'Москва',50:'Даламан',31:'Ереван',33:'Тбилиси',34:'Худжанд',35:'Самарканд',1:'Тбилиси',12:'Ереван',13:'Ереван',16:'Тбилиси',18:'Душанбе',19:'Душанбе',22:'Ургенч'}
+// GNA is not flightable in the Travelpayouts directory. Keep it only for manual searches.
+const via={28:'Брест',38:'Минск',39:'Минск',44:'Махачкала',45:'Минеральные Воды',47:'Москва',50:'Даламан',31:'Ереван',33:'Тбилиси',34:'Худжанд',35:'Самарканд',1:'Тбилиси',12:'Ереван',13:'Ереван',16:'Тбилиси',18:'Душанбе',19:'Душанбе',22:'Ургенч'}
 const hubs=[['Гюмри',41,44],['Батуми',42,42],['Кутаиси',42,43],['Худжанд',40,70],['Бухара',40,64],['Ургенч',42,61],['Анталья',37,31]]
 hubs.push(['Брест',52,24],['Гродно',54,24],['Актау',44,51],['Стамбул',41,29])
 hubs.push(...['Витебск','Гомель','Ярославль','Шымкент','Туркестан','Даламан','Аланья'].map(n=>[n]))
@@ -200,6 +201,13 @@ function airDetails(i,c){
  const routes=pathsFor(i,c)
  const selected=c.selectedAir?.[i]
  if(selected){const chosen=routes.find(o=>o.destination===selected);if(chosen)return chosen}
+ if(i===28){
+  const ranked=routes.filter(hit).map(o=>{
+   const user=customFares.get([i,c.port,c.date,c.nights,c.people,c.kids||0,o.destination].join(':'))
+   return {o,cost:Math.max(user?.fare||0,hit(o).rub*guests(c))+(user?.transfer??transferBudget(o,c))}
+  }).sort((a,b)=>a.cost-b.cost)
+  if(ranked.length)return ranked[0].o
+ }
  return routes.find(hit)||routes[0]||{origin:airportCodes[c.port],dest:nameOf(i),leg:false,km:0}
 }
 function quote(i,c){return hit(airDetails(i,c))}
@@ -214,7 +222,7 @@ function chooseAirports(c,routes){
    const parts=airParts(i,c)
    const total=Math.max(parts.flight,hit(path).rub*guests(c))+parts.transfer
    if(total<best){best=total;winner=path.destination}
-   if(!path.alternate&&total+estimate(i,c).stay<=c.budget)break
+   if(i!==28&&!path.alternate&&total+estimate(i,c).stay<=c.budget)break
   }
   c.selectedAir[i]=winner
  }
@@ -264,7 +272,28 @@ function airBill(i,c){
  const subtotal=e.stay+(a.flight||0)+(a.transfer||0)
  return '<div class="bill">'+row(a.manual?'Билеты · ваша цена':'Билеты · Авиасейлс',a.flight)+(a.path.leg?row(a.estimated?'Наземная дорога · оценка':'Наземная дорога · ваша цена',a.transfer):'')+row('Проживание · '+e.label,e.stay)+(a.estimated?'<small>На всю группу туда и обратно. Резерв по расстоянию, не тариф перевозчика. Введите свою сумму выше.</small>':'')+row(a.complete?'Итого за всех':'Известные расходы',subtotal)+(a.complete||subtotal>c.budget?row(subtotal>c.budget?'Сверх бюджета':'В запасе',Math.abs(c.budget-subtotal)):'')+(!a.complete?'<small>Итог пока неизвестен. Добавьте недостающие суммы выше.</small>':'')+'</div>'
 }
-async function routeCache({origin,destination,out,query},signal){
+function flightIssue(e){
+ if(e.status===429)return 'Лимит запросов'
+ if(e.status===422||e.status===400)return 'Сервис отклонил маршрут'
+ if(e.name==='TimeoutError'||e.status===504)return 'Время ожидания истекло'
+ if(e.status)return 'Ошибка сервиса '+e.status
+ return e.name==='TypeError'?'Ошибка сети':'Не удалось прочитать ответ'
+}
+function issueSummary(c){
+ const items=c.flightProblems||[]
+ if(!items.length)return ''
+ return '<details class="airIssues"><summary>Какие маршруты не проверены?</summary>'+items.map(x=>'<div>'+esc(x.route)+' · '+esc(x.reason)+'</div>').join('')+'</details>'
+}
+async function routeCache(path,signal){
+ try{return await requestFlight(path,signal)}
+ catch(e){
+  if(signal?.aborted||!(e.name==='TimeoutError'||e.name==='TypeError'||[408,500,502,503,504].includes(e.status)))throw e
+  await new Promise(resolve=>setTimeout(resolve,450))
+  signal?.throwIfAborted()
+  return requestFlight(path,signal)
+ }
+}
+async function requestFlight({origin,destination,out,query},signal){
  let cache=airCache.get(query)
  if(!cache||cache.expiry<Date.now()+20000){
  airCache.delete(query)
@@ -281,12 +310,12 @@ async function loadFares(i,c){
  const el=$('#airData')
  if(!el)return
  const candidates=pathsFor(i,c)
- if(candidates.length>1&&!c.selectedAir?.[i]&&!quote(i,c)&&location.protocol!=='file:'){
+ if(candidates.length>1&&!c.selectedAir?.[i]&&(i===28||!quote(i,c))&&location.protocol!=='file:'){
   el.textContent='Проверяем основной и запасные аэропорты…'
   for(const path of candidates){
    try{await routeCache(path)}catch{}
    if(!el.isConnected)return
-   if(hit(path))break
+   if(i!==28&&hit(path))break
   }
  }
  const path=airDetails(i,c)
@@ -297,7 +326,8 @@ async function loadFares(i,c){
  const pax=c.people<=9?c.people:1
  const url='https://www.aviasales.ru/search/'+origin+ddmm(out)+destination+ddmm(back)+pax
  const start='<strong>'+esc(ports[c.port][0])+' → '+esc(dest)+'</strong><div>'+ruDate(out)+' — '+ruDate(back)+' · '+guests(c)+' чел.</div>'+leg
- const link='<a href="'+url+'" rel="noopener noreferrer" target="_blank">Авиасейлс · '+origin+' → '+destination+' ↗</a>'+(pax!==guests(c)?'<small>В поиске взрослых: '+pax+'. Уточните состав группы и возраст детей на Авиасейлс.</small>':'')
+ const directGrodno=i===28?'<p>Для Гродно нет автоматического тарифа в сам город. <a target="_blank" rel="noopener noreferrer" href="https://www.aviasales.ru/search/'+origin+ddmm(out)+'GNA'+ddmm(back)+pax+'">Проверить перелёт в Гродно (GNA) ↗</a></p>':''
+ const link=directGrodno+'<a href="'+url+'" rel="noopener noreferrer" target="_blank">Авиасейлс · '+origin+' → '+destination+' ↗</a>'+(pax!==guests(c)?'<small>В поиске взрослых: '+pax+'. Уточните состав группы и возраст детей на Авиасейлс.</small>':'')
  function fallback(msg){if(!el.isConnected)return;el.innerHTML=start+'<p>'+msg+'</p>'+link+manualBox(i,c);refreshAir(i)}
 
 
@@ -312,7 +342,7 @@ async function loadFares(i,c){
  (!found&&nearby.length?'<details><summary>Другие даты · за одного</summary>'+nearby.map(x=>'<div>'+ruDate(x.out)+' — '+ruDate(x.back)+' · '+money(x.rub)+'</div>').join('')+'</details>':'')+
  '<small>Поиски за последние 48 часов. Цена и наличие могут измениться.</small>'+link+manualBox(i,c)
  refreshAir(i)
- }catch{fallback('Не удалось получить данные Авиасейлс.')}
+ }catch(e){fallback(flightIssue(e)+'. Проверьте цену на Авиасейлс.')}
 }
 
 function road(i,c,m=c.ride||0,num=guests(c)){
@@ -473,13 +503,13 @@ function checkedPool(c){
 function runDraw(c,arr,failed){
  cfg=c
  const a=shuffle(arr)
- if(filterMode)return popup('В вашем бюджете','<p>'+(cfg.ride?rides[cfg.ride]+' · дорога и проживание на всех.':(cfg.strict?'Найдены цены билетов и проживания. Проверьте тариф перед бронированием.':'Цены на обе даты. Жильё и дорога от другого аэропорта рассчитаны примерно. Проверьте стоимость и наличие перед покупкой.')+(failed?' Не удалось проверить маршрутов: '+failed+'.':''))+'</p>'+list(a.sort((i,j)=>price(i)-price(j)))+btn('budget','Изменить параметры'))
+ if(filterMode)return popup('В вашем бюджете','<p>'+(cfg.ride?rides[cfg.ride]+' · дорога и проживание на всех.':(cfg.strict?'Найдены цены билетов и проживания. Проверьте тариф перед бронированием.':'Цены на обе даты. Жильё и дорога от другого аэропорта рассчитаны примерно. Проверьте стоимость и наличие перед покупкой.')+(failed?' Не удалось проверить маршрутов: '+failed+'.':''))+'</p>'+issueSummary(c)+list(a.sort((i,j)=>price(i)-price(j)))+btn('budget','Изменить параметры'))
  let i=a.find(x=>x!==past[0])??a[0]
  trip={i,pool:a,failed,opts:shuffle([i,...shuffle(ids.filter(x=>x!==i)).slice(0,3)])}
  mode()
 }
 function adjustSearch(c,b,message,options=[]){
- popup(c.strict?'Проверка поездки':'Проверка перелётов','<p>'+message+'</p>'+options.map(([date,cost],index)=>'<button class="item shift" data-shift="'+index+'"><span>'+ruDate(date)+' — '+ruDate(new Date(Date.parse(date)+c.nights*864e5).toISOString().slice(0,10))+'</span><b>≈ '+money(cost)+'</b></button>').join('')+'<button class="cta" id="changeSearch">Изменить параметры</button>')
+ popup(c.strict?'Проверка поездки':'Проверка перелётов','<p>'+message+'</p>'+issueSummary(c)+options.map(([date,cost],index)=>'<button class="item shift" data-shift="'+index+'"><span>'+ruDate(date)+' — '+ruDate(new Date(Date.parse(date)+c.nights*864e5).toISOString().slice(0,10))+'</span><b>≈ '+money(cost)+'</b></button>').join('')+'<button class="cta" id="changeSearch">Изменить параметры</button>')
  const reopen=(date)=>{setup(b);Object.assign(draft,c);for(const k of ['port','nights','people','budget','stay','kids'])if(c[k]!=null)$('#'+k).value=k==='kids'?(c[k]||1):c[k]
  $('#withKids').checked=!!c.kids;$('#date').value=date;update()}
  $('#changeSearch').onclick=()=>reopen(c.date)
@@ -502,7 +532,7 @@ let scan=null
 function cancelScan(){scan?.abort();scan=null}
 dlg.addEventListener('cancel',cancelScan)
 async function choose(){
- const c={...draft},b=filterMode
+ const c={...draft,flightProblems:[]},b=filterMode
  if(c.ride){const a=checkedPool(c);if(a.length)runDraw(c,a,0);return}
  const reject=msg=>adjustSearch(c,b,msg)
 
@@ -515,17 +545,20 @@ async function choose(){
  popup(c.strict?'Проверяем поездку':'Проверяем перелёты','<div class="scan"><strong>'+esc(ports[c.port][0])+' · '+ruDate(c.date)+' — '+ruDate(dates.back)+'</strong><progress max="'+jobs.length+'" value="0"></progress><p role="status"></p><small>'+(c.strict?'Сначала проверим билеты, затем проживание.':'Считаем билеты на всех и примерную стоимость проживания.')+' Если прилёт в другом городе, добавим оценку наземной дороги туда и обратно. Без цены билета на обе даты город не выпадет.</small><button class="pill" id="stopScan">Вернуться к настройкам</button></div>')
  const el=$('.scan'),valid=()=>scan===controller&&dlg.open&&el.isConnected
  $('#stopScan').onclick=()=>{cancelScan();setup(b);draft={...c};for(const k of ['port','date','nights','people','budget','stay','kids'])if(c[k]!=null)$('#'+k).value=k==='kids'?(c[k]||1):c[k];$('#withKids').checked=!!c.kids;update()}
+ c.flightProblems=[]
+ const noteIssue=(p,reason)=>c.flightProblems.push({route:p.origin+' → '+p.dest+' ('+p.destination+')',reason})
  let index=0,done=0,failed=0,limited=false
  function progress(){el.querySelector('progress').value=done;el.querySelector('p').textContent='Проверено '+done+' из '+jobs.length}
  progress()
  async function lane(){
  while(valid()&&!limited&&index<jobs.length){
  const path=jobs[index++]
- try{await routeCache(path,controller.signal)}catch(e){failed++;if(e.status===429)limited=true}
+ try{await routeCache(path,controller.signal)}catch(e){if(!valid())return;failed++;noteIssue(path,flightIssue(e));if(e.status===429)limited=true}
  if(valid()){done++;progress()}
  }}
  await Promise.all(Array.from({length:Math.min(3,jobs.length)},lane))
  if(!valid())return
+ if(limited)for(const job of jobs.slice(index))noteIssue(job,'Пропущено из-за лимита')
  failed+=jobs.length-done
  chooseAirports(c,routes)
  if(c.strict){
@@ -543,7 +576,7 @@ async function choose(){
  if(a.length)return runDraw(c,a,failed)
  const exact=routes.filter(i=>!!quote(i,c))
  const options=c.strict?[]:nearbyDates(c,routes)
- let message=failed===jobs.length?'Сервис цен не ответил. Попробуйте позже.':exact.length?'На выбранные даты ни одна из найденных поездок не укладывается в бюджет.':'На обе даты не нашлось цен в доступной выборке. Билеты могут быть в продаже.'
+ let message=failed===jobs.length?'Проверить цены не удалось. Попробуйте позже.':exact.length?'На выбранные даты ни одна из найденных поездок не укладывается в бюджет.':'На обе даты не нашлось цен в доступной выборке. Билеты могут быть в продаже.'
  if(failed&&failed!==jobs.length)message+=' Не удалось проверить маршрутов: '+failed+'.'
  if(options.length)message+=' Можно выбрать другие даты на то же число ночей. Суммы включают оценку проживания.'
  adjustSearch(c,b,message,options)
@@ -554,7 +587,7 @@ function staleDraw(){
  return true
 }
 
-function mode(){step=0;answer=-1;playing=false;let j=0;page('s1','Сколько интриги?','Город уже выбран. Как хотите его узнать?'+(!cfg.ride?'<div class="checked">'+(cfg.strict?'Билеты и тарифы отелей · ':'С учётом дороги и жилья подходит: ')+trip.pool.length+(trip.failed?' · не проверено: '+trip.failed:'')+'</div>':''),deck.replaceAll('class="option"',()=> 'class="option" data-act="'+['spin','solo','friends'][j++]+'"').replace('Отправьте ссылку друзьям','Пригласите друзей'),'Назад к настройкам','setup')}
+function mode(){step=0;answer=-1;playing=false;let j=0;page('s1','Сколько интриги?','Город уже выбран. Как хотите его узнать?'+(!cfg.ride?'<div class="checked">'+(cfg.strict?'Билеты и тарифы отелей · ':'С учётом дороги и жилья подходит: ')+trip.pool.length+(trip.failed?' · не проверено: '+trip.failed:'')+'</div>'+issueSummary(cfg):''),deck.replaceAll('class="option"',()=> 'class="option" data-act="'+['spin','solo','friends'][j++]+'"').replace('Отправьте ссылку друзьям','Пригласите друзей'),'Назад к настройкам','setup')}
 function hintsFor(i){let n=notes[i];return [({8:'На пешеходной улице ищите памятник коту и высокую кирпичную колокольню.',24:'Над рекой здесь словно завис мост без опор. С него видны башни Кремля.'})[i]||n[2][1], 'На местном столе — '+(({3:'лепёшка',20:'плов',24:'ореховый торт'})[i]||n[5][0].toLowerCase())+'. '+n[5][1], 'Страна — '+country(i)+'. В маршруте — '+n[1][0]+'.']}
 function clue(){let net=playing&&online,i=trip.i,hints=net?room.hints:hintsFor(i)
 page('s2','Угадайте город',playing?esc(participant)+', выберите свою версию.':'Выберите ответ или откройте ещё одну подсказку.','<div class="panel"><div class="photo" style="'+(net?'background-image:var(--cover)':bg(i))+'"><div class="caption" style="background:#221931b0;padding:7px 12px;border-radius:20px">'+lock+'Город пока в секрете</div></div><div class="content"><div class="label">Подсказка '+(step+1)+' из 3</div><div class="progress">'+[0,1,2].map(x=>'<span class="'+(x<=step?'done':'')+'"></span>').join('')+'</div><h2>'+esc(hints[step])+'</h2><div class="choices">'+trip.opts.map(x=>'<div data-act="guess'+x+'" class="'+(answer===x?'on':'')+'">'+nameOf(x)+'</div>').join('')+'</div>'+btn('check',(playing?'Сохранить ответ':'Проверить ответ')+arrow)+(step<2?btn('next','Ещё подсказка','more'):btn('first','К первой подсказке','more'))+'</div></div>',playing?'К участникам':'Сменить режим',playing?'lobby':'mode')

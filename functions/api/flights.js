@@ -7,9 +7,14 @@ export async function onRequest({request}) {
   const query=new URLSearchParams({origin,destination,month})
   try{
     const response=await fetch('https://kutrip-api.zhvgzhvg73.workers.dev/flights?'+query,{redirect:'error',signal:AbortSignal.timeout(14000)})
-    if(!response.ok)return fail([400,429,503].includes(response.status)?response.status:502)
+    if(!response.ok){
+      const body=await response.json().catch(()=>null)
+      const upstream=body?.error==='Aviasales'?body.status:response.status
+      if(upstream===400&&response.status===502)return fail(422)
+      return fail([400,429,503,504].includes(upstream)?upstream:502)
+    }
     const result=await response.json()
     if(result.origin!==origin||result.destination!==destination||!Array.isArray(result.flights))return fail(502)
     return Response.json(result,{headers:{'Cache-Control':'public, max-age=120','X-Content-Type-Options':'nosniff'}})
-  }catch{return fail(502)}
+  }catch(e){return fail(e.name==='TimeoutError'?504:502)}
 }
