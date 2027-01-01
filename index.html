@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ypOStS7wE28HFeUwn0nJU6+SwqjAkFty2baZQTc/eo8=' https://mc.yandex.ru/metrika/tag.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://mc.yandex.ru https://mc.yandex.com; connect-src 'self' https://formspree.io/f/xgaydgyd https://kutrip-api.zhvgzhvg73.workers.dev/flights https://mc.yandex.ru https://mc.yandex.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="canonical" href="https://kutrip.pages.dev/"><meta property="og:url" content="https://kutrip.pages.dev/"><meta property="og:image" content="https://kutrip.pages.dev/social.jpg"><meta property="og:title" content="KuTrip · Куда меня занесёт?"><meta name="description" content="Задайте бюджет и даты, откройте случайный город или угадайте его по подсказкам вместе с друзьями."><meta name="viewport" content="width=device-width,initial-scale=1"><title>KuTrip · Навстречу открытиям</title><style>:root{--cover:url(v2/bg.webp)}
+<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aIXKaJltiB/Z4qKt9vTpYBTXmM7D5qvPeKIPRN/puKE=' https://mc.yandex.ru/metrika/tag.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://mc.yandex.ru https://mc.yandex.com; connect-src 'self' https://formspree.io/f/xgaydgyd https://kutrip-api.zhvgzhvg73.workers.dev/flights https://mc.yandex.ru https://mc.yandex.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="canonical" href="https://kutrip.pages.dev/"><meta property="og:url" content="https://kutrip.pages.dev/"><meta property="og:image" content="https://kutrip.pages.dev/social.jpg"><meta property="og:title" content="KuTrip · Куда меня занесёт?"><meta name="description" content="Задайте бюджет и даты, откройте случайный город или угадайте его по подсказкам вместе с друзьями."><meta name="viewport" content="width=device-width,initial-scale=1"><title>KuTrip · Навстречу открытиям</title><style>:root{--cover:url(v2/bg.webp)}
 @font-face{font-family:I;src:url(inter-cyrillic.woff2);unicode-range:U+0400-052F}@font-face{font-family:I;src:url(inter-latin.woff2)}
 *{box-sizing:border-box}body{margin:0;display:flex;align-items:center;justify-content:center;gap:40px;height:960px;font:500 17px I;background:#dedfdb;color:var(--ink);--ink:#351936;--pop:#daff54;--paper:#fffbee}
 main{width:1350px;height:850px;position:relative;overflow:hidden;border-radius:22px;background:var(--paper);box-shadow:0 12px 30px #27231d26}
@@ -173,20 +173,34 @@ const alternatives={11:['Ереван'],14:['Кутаиси'],15:['Тбилис�
 const airportPositions=new Map([...ports,...hubs].map(([n,x,y],k)=>[n,points[ids.find(i=>nameOf(i)===n)]||starts[k]||[x,y]]))
 airportPositions.set('Даламан',[36.71,28.79])
 airportPositions.set('Ургенч',[41.58,60.64])
+const flightPorts=[...ports,...hubs]
+const railStarts=new Map()
+function addRailStart(i,airports){
+ const p=ports.length
+ ports.push([nameOf(i),...points[i]])
+ starts.push(points[i])
+ railStarts.set(p,airports)
+}
+addRailStart(28,['Минск','Брест'])
 function pathsFor(i,c){
- const origin=airportCodes[c.port],out=c.date
+ const rail=railStarts.get(c.port),out=c.date
+ if(rail&&[6,27,28].includes(i)||i===28&&['Минск','Брест'].includes(ports[c.port][0]))return []
+ const departures=rail||[ports[c.port][0]]
  const end=Date.parse(out)+c.nights*864e5
  const back=Number.isFinite(end)?new Date(end).toISOString().slice(0,10):''
  const primary=via[i]||nameOf(i)
  const names=[primary,...(alternatives[i]||[])]
- return names.flatMap((dest,k)=>{
-  const destination=airportCodes[[...ports,...hubs].findIndex(x=>x[0]===dest)]
-  const leg=dest!==nameOf(i)
-  if(!destination||destination===origin||leg&&c.transfers===false)return []
+ return departures.flatMap(depart=>names.flatMap((dest,k)=>{
+  const origin=airportCodes[flightPorts.findIndex(x=>x[0]===depart)]
+  const destination=airportCodes[flightPorts.findIndex(x=>x[0]===dest)]
+  const leg=dest!==nameOf(i)||!!rail
+  if(rail&&rail.includes(dest)||!destination||destination===origin||dest!==nameOf(i)&&c.transfers===false)return []
   const query=new URLSearchParams({origin,destination,month:out.slice(0,7)}).toString()
-  const km=leg?Math.ceil(geoDistance(airportPositions.get(dest),points[i])*(i===19?2:1.25)):0
-  return [{dest,origin,destination,out,back,query,leg,km,alternate:k>0}]
- })
+  const km=dest!==nameOf(i)?Math.ceil(geoDistance(airportPositions.get(dest),points[i])*(i===19?2:1.25)):0
+  const train=rail?depart:i===28?dest:null
+  const key=rail?origin+'-'+destination:destination
+  return [{key,train,depart,dest,origin,destination,out,back,query,leg,km:i===28?0:km,alternate:k>0}]
+ }))
 }
 function hit(o){
  if(!o)return
@@ -194,16 +208,21 @@ function hit(o){
  if(!cache||Date.now()>=cache.expiry)return
  return cache.list.find(x=>x.out===o.out&&x.back===o.back&&x.time>Date.now())
 }
+function trainBudget(o,c){
+ if(!o.train)return 0
+ const km=Math.round(geoDistance(points[28],airportPositions.get(o.train))*1.25)
+ return Math.round((1200+km*2*2.7)/100)*100*guests(c)
+}
 function transferBudget(o,c){
- return o.km?Math.ceil((600+o.km*2*2.1)/100)*100*guests(c):0
+ return trainBudget(o,c)+(o.km?Math.ceil((600+o.km*2*2.1)/100)*100*guests(c):0)
 }
 function airDetails(i,c){
  const routes=pathsFor(i,c)
  const selected=c.selectedAir?.[i]
- if(selected){const chosen=routes.find(o=>o.destination===selected);if(chosen)return chosen}
- if(i===28){
+ if(selected){const chosen=routes.find(o=>o.key===selected);if(chosen)return chosen}
+ if(i===28||railStarts.has(c.port)){
   const ranked=routes.filter(hit).map(o=>{
-   const user=customFares.get([i,c.port,c.date,c.nights,c.people,c.kids||0,o.destination].join(':'))
+   const user=customFares.get([i,c.port,c.date,c.nights,c.people,c.kids||0,o.key].join(':'))
    return {o,cost:Math.max(user?.fare||0,hit(o).rub*guests(c))+(user?.transfer??transferBudget(o,c))}
   }).sort((a,b)=>a.cost-b.cost)
   if(ranked.length)return ranked[0].o
@@ -218,11 +237,11 @@ function chooseAirports(c,routes){
   if(!found.length)continue
   let best=Infinity,winner
   for(const path of found){
-   c.selectedAir[i]=path.destination
+   c.selectedAir[i]=path.key
    const parts=airParts(i,c)
    const total=Math.max(parts.flight,hit(path).rub*guests(c))+parts.transfer
-   if(total<best){best=total;winner=path.destination}
-   if(i!==28&&!path.alternate&&total+estimate(i,c).stay<=c.budget)break
+   if(total<best){best=total;winner=path.key}
+   if(i!==28&&!path.train&&!path.alternate&&total+estimate(i,c).stay<=c.budget)break
   }
   c.selectedAir[i]=winner
  }
@@ -231,7 +250,7 @@ function chooseAirports(c,routes){
 
 const ruDate=s=>s.split('-').reverse().join('.')
 const customFares=new Map()
-function flightKey(i,c){return [i,c.port,c.date,c.nights,c.people,c.kids||0,airDetails(i,c).destination].join(':')}
+function flightKey(i,c){return [i,c.port,c.date,c.nights,c.people,c.kids||0,airDetails(i,c).key].join(':')}
 function airParts(i,c){
  const saved=customFares.get(flightKey(i,c))||{},offer=quote(i,c)
  const flight=saved.fare??(offer?offer.rub*guests(c):null)
@@ -240,7 +259,7 @@ function airParts(i,c){
 }
 function manualBox(i,c){
  const saved=customFares.get(flightKey(i,c))||{}
- return '<details class="own"><summary>Указать свою цену</summary><form id="manual"><label>Билеты за всех туда и обратно, ₽<input name="fare" inputmode="numeric" pattern="[0-9 ]+" maxlength="12" placeholder="Сумма из Авиасейлс" value="'+(saved.fare??'')+'"></label>'+(airDetails(i,c).leg?'<label>Трансфер туда и обратно за всех, ₽<input name="transfer" inputmode="numeric" pattern="[0-9 ]+" maxlength="12" placeholder="Можно оставить пустым" value="'+(saved.transfer??'')+'"></label>':'')+'<button class="pill active">Пересчитать</button><button type="button" class="pill" id="clearFare">Сбросить</button></form></details>'
+ return '<details class="own"><summary>Указать свою цену</summary><form id="manual"><label>Билеты за всех туда и обратно, ₽<input name="fare" inputmode="numeric" pattern="[0-9 ]+" maxlength="12" placeholder="Сумма из Авиасейлс" value="'+(saved.fare??'')+'"></label>'+(airDetails(i,c).leg?'<label>Наземная дорога туда и обратно за всех, ₽<input name="transfer" inputmode="numeric" pattern="[0-9 ]+" maxlength="12" placeholder="Можно оставить пустым" value="'+(saved.transfer??'')+'"></label>':'')+'<button class="pill active">Пересчитать</button><button type="button" class="pill" id="clearFare">Сбросить</button></form></details>'
 }
 function heading(i,c){
  if(c.ride||!distance(i,c.port))return '≈ '+money(price(i,c))
@@ -270,7 +289,7 @@ function airBill(i,c){
  const a=airParts(i,c),e=estimate(i,c)
  const row=(t,v)=>'<div>'+t+'<b>'+(v==null?'Уточнить':money(v))+'</b></div>'
  const subtotal=e.stay+(a.flight||0)+(a.transfer||0)
- return '<div class="bill">'+row(a.manual?'Билеты · ваша цена':'Билеты · Авиасейлс',a.flight)+(a.path.leg?row(a.estimated?'Наземная дорога · оценка':'Наземная дорога · ваша цена',a.transfer):'')+row('Проживание · '+e.label,e.stay)+(a.estimated?'<small>На всю группу туда и обратно. Резерв по расстоянию, не тариф перевозчика. Введите свою сумму выше.</small>':'')+row(a.complete?'Итого за всех':'Известные расходы',subtotal)+(a.complete||subtotal>c.budget?row(subtotal>c.budget?'Сверх бюджета':'В запасе',Math.abs(c.budget-subtotal)):'')+(!a.complete?'<small>Итог пока неизвестен. Добавьте недостающие суммы выше.</small>':'')+'</div>'
+ return '<div class="bill">'+row(a.manual?'Билеты · ваша цена':'Билеты · Авиасейлс',a.flight)+(a.path.leg?row((a.path.train?(a.path.km?'Поезд и трансфер':'Поезд'):'Наземная дорога')+(a.estimated?' · оценка':' · ваша цена'),a.transfer):'')+row('Проживание · '+e.label,e.stay)+(a.estimated?'<small>На всю группу туда и обратно. Резерв по расстоянию, не тариф перевозчика. Введите свою сумму выше.</small>':'')+row(a.complete?'Итого за всех':'Известные расходы',subtotal)+(a.complete||subtotal>c.budget?row(subtotal>c.budget?'Сверх бюджета':'В запасе',Math.abs(c.budget-subtotal)):'')+(!a.complete?'<small>Итог пока неизвестен. Добавьте недостающие суммы выше.</small>':'')+'</div>'
 }
 function flightIssue(e){
  if(e.status===429)return 'Лимит запросов'
@@ -310,22 +329,26 @@ async function loadFares(i,c){
  const el=$('#airData')
  if(!el)return
  const candidates=pathsFor(i,c)
- if(candidates.length>1&&!c.selectedAir?.[i]&&(i===28||!quote(i,c))&&location.protocol!=='file:'){
+ if(candidates.length>1&&!c.selectedAir?.[i]&&(i===28||railStarts.has(c.port)||!quote(i,c))&&location.protocol!=='file:'){
   el.textContent='Проверяем основной и запасные аэропорты…'
   for(const path of candidates){
    try{await routeCache(path)}catch{}
    if(!el.isConnected)return
-   if(i!==28&&hit(path))break
+   if(!path.train&&hit(path))break
   }
  }
  const path=airDetails(i,c)
  const {dest,origin,destination,out,back,query}=path
  if(!destination||origin===destination){el.textContent=c.transfers===false&&via[i]?'Включите прилёт в другой город или выберите наземный транспорт.':'Аэропорт совпадает с пунктом отправления. Выберите наземный транспорт.';return}
- const leg=path.leg?'<p><b>'+ (path.alternate?'Запасной аэропорт':'Далее по земле')+'</b> · '+esc(dest)+' → '+esc(nameOf(i))+' и обратно. Около '+path.km+' км в одну сторону по расчёту. Расписание и стоимость проверьте отдельно.</p>':''
+ const railName=path.train==='Минск'?'minsk':'brest'
+ const railFirst=railStarts.has(c.port)
+ const railRoute=railFirst?'Гродно → '+path.train:path.train+' → Гродно'
+ const train=path.train?'<p><b>Поезд · '+railRoute+'</b><br>Туда и обратно за всех ≈ '+money(trainBudget(path,c))+'. Ориентир из Гродно до '+(railName==='minsk'?'Минска — от 4 ч':'Бреста — около 12 ч 25 мин')+'.</p><small>Даты указаны для самолёта. Возможен выезд накануне. Проверьте расписание в обе стороны и заложите время на дорогу между вокзалом и аэропортом.</small>'+[railFirst,!railFirst].map((forward,k)=>'<a target="_blank" rel="noopener noreferrer" style="display:block;margin:8px 0" href="https://travel.yandex.ru/trains/'+(forward?'grodno--'+railName:railName+'--grodno')+'/">Поезд '+(k?'обратно':'туда')+' ↗</a>').join(''):''
+ const leg=path.km?'<p><b>'+ (path.alternate?'Запасной аэропорт':'Далее по земле')+'</b> · '+esc(dest)+' → '+esc(nameOf(i))+' и обратно. Около '+path.km+' км в одну сторону по расчёту. Расписание и стоимость проверьте отдельно.</p>':''
  const ddmm=d=>d.slice(8,10)+d.slice(5,7)
  const pax=c.people<=9?c.people:1
  const url='https://www.aviasales.ru/search/'+origin+ddmm(out)+destination+ddmm(back)+pax
- const start='<strong>'+esc(ports[c.port][0])+' → '+esc(dest)+'</strong><div>'+ruDate(out)+' — '+ruDate(back)+' · '+guests(c)+' чел.</div>'+leg
+ const start='<strong>'+'Самолёт · '+esc(path.depart)+' → '+esc(dest)+'</strong><div>'+ruDate(out)+' — '+ruDate(back)+' · '+guests(c)+' чел.</div>'+train+leg
  const directGrodno=i===28?'<p>Для Гродно нет автоматического тарифа в сам город. <a target="_blank" rel="noopener noreferrer" href="https://www.aviasales.ru/search/'+origin+ddmm(out)+'GNA'+ddmm(back)+pax+'">Проверить перелёт в Гродно (GNA) ↗</a></p>':''
  const link=directGrodno+'<a href="'+url+'" rel="noopener noreferrer" target="_blank">Авиасейлс · '+origin+' → '+destination+' ↗</a>'+(pax!==guests(c)?'<small>В поиске взрослых: '+pax+'. Уточните состав группы и возраст детей на Авиасейлс.</small>':'')
  function fallback(msg){if(!el.isConnected)return;el.innerHTML=start+'<p>'+msg+'</p>'+link+manualBox(i,c);refreshAir(i)}
@@ -380,7 +403,7 @@ function rideUI(indices,c,preview){
  return '<fieldset class="rides"><legend>Транспорт</legend><p class="units">'+(preview?'Модель без проверки билетов. ':'')+'Цена за всех туда и обратно. Время в одну сторону.</p><div>'+rides.map((t,m)=>{
  const x=comparison(i,c,m)
  return '<button type="button" '+(m===0&&noFlight&&!preview?'disabled ':'')+'aria-pressed="'+(current===m)+'" data-ride="'+m+'"><span class="rideName">'+svg(ridePaths[m])+t+'</span><span class="rideCost">'+(!m&&preview?'По датам':!m&&partial&&parts.flight==null?'Уточнить':(!m&&parts.manual?'':'≈ ')+money(x.fare)+(!m&&partial?' + трансфер':''))+'</span><span class="rideTime">'+(!m&&preview?'До розыгрыша':!m&&realTime?'Уточните время':(!m?'≈ ':'')+duration(x.time))+'</span><span class="rideDiff '+(compare&&m&&x.saved>0?'less':compare&&x.saved<0?'moreCost':'')+'">'+(m?(compare?saving(x.saved):'Оценка'):preview?'Проверим':parts.manual?'Ваша цена':parts.flight==null?'Нет цены':'Недавняя цена')+'</span></button>'
- }).join('')+'</div><aside class="versus" aria-live="polite"><strong>'+note+'</strong><span>'+(noFlight&&!preview?'Здесь нужен только наземный транспорт.':preview?(current?'Расходы на наземный транспорт рассчитаны по расстоянию.':'Проверим билеты до розыгрыша. Учтём примерную стоимость проживания.'):partial?'Для сравнения нужна полная цена дороги.':realTime?'Время перелёта с пересадками уточните на Авиасейлс.':current?diff+', чем самолётом.':'Выберите другой транспорт, чтобы сравнить время и цену.')+'</span></aside><p>Время и наземный транспорт рассчитаны по расстоянию. Расписание не проверено.'+(current===3?' В цене только топливо.':'')+'</p><details class="method"><summary>Как считаем дорогу</summary><p>Сравниваем с самолётом на одном маршруте для всей группы. '+(preview?'Для примера берём направление с самой доступной поездкой на самолёте. При смене транспорта оно остаётся тем же. ':'')+'Самолёт — 750 км/ч и 3 часа на аэропорт и дорогу до него. Для наземного транспорта увеличиваем расстояние по прямой на 25%. Поезд — 75 км/ч и 30 минут на вокзале. Автобус — 55 км/ч и 15 минут на посадку. Авто — 70 км/ч. Для дороги из другого города закладываем 600 ₽ плюс 2,10 ₽ за километр на человека за весь путь туда и обратно, округляем вверх до сотен. Для Хорога удваиваем расстояние по прямой из-за гор. Время округляем до 15 минут. Ночёвки, пересадки и границы не учитываем.</p><p>Билеты по полному тарифу. На машине — '+Math.ceil(guests(c)/5)+' авто, 8 л/100 км, 65 ₽/л. Без платных дорог и аренды.</p></details></fieldset>'
+ }).join('')+'</div><aside class="versus" aria-live="polite"><strong>'+note+'</strong><span>'+(noFlight&&!preview?'Здесь нужен только наземный транспорт.':preview?(current?'Расходы на наземный транспорт рассчитаны по расстоянию.':'Проверим билеты до розыгрыша. Учтём примерную стоимость проживания.'):partial?'Для сравнения нужна полная цена дороги.':realTime?'Время перелёта с пересадками уточните на Авиасейлс.':current?diff+', чем самолётом.':'Выберите другой транспорт, чтобы сравнить время и цену.')+'</span></aside><p>Время и наземный транспорт рассчитаны по расстоянию. Расписание не проверено.'+(current===3?' В цене только топливо.':'')+'</p><details class="method"><summary>Как считаем дорогу</summary><p>Сравниваем с самолётом на одном маршруте для всей группы. '+(preview?'Для примера берём направление с самой доступной поездкой на самолёте. При смене транспорта оно остаётся тем же. ':'')+'Самолёт — 750 км/ч и 3 часа на аэропорт и дорогу до него. Для наземного транспорта увеличиваем расстояние по прямой на 25%. Поезд — 75 км/ч и 30 минут на вокзале. Автобус — 55 км/ч и 15 минут на посадку. Авто — 70 км/ч. Для поезда между Гродно и городом вылета или прилёта считаем 1 200 ₽ плюс 2,70 ₽ за каждый километр в обе стороны на человека, округляем до сотен. Для остальных трансферов закладываем 600 ₽ плюс 2,10 ₽ за километр на человека за весь путь туда и обратно, округляем вверх до сотен. Для Хорога удваиваем расстояние по прямой из-за гор. Время округляем до 15 минут. Ночёвки, пересадки и границы не учитываем.</p><p>Билеты по полному тарифу. На машине — '+Math.ceil(guests(c)/5)+' авто, 8 л/100 км, 65 ₽/л. Без платных дорог и аренды.</p></details></fieldset>'
 }
 document.addEventListener('click',e=>{
  let button=e.target.closest('[data-ride]');if(!button)return
@@ -481,6 +504,10 @@ function update(){for(let k of ['port','date','nights','people','budget'])draft[
 draft.transfers=$('#transfers').checked
 $('#landChoice').style.display=draft.ride?'none':'flex'
 $('#landHint').hidden=!!draft.ride||!draft.transfers
+const railStart=railStarts.has(draft.port)&&!draft.ride
+$('#date').parentElement.firstChild.textContent=railStart?'Дата вылета':'Дата выезда'
+$('#landHint').hidden=!!draft.ride||(!railStart&&!draft.transfers)
+$('#landHint').textContent=railStart?'Из Гродно поездом до Минска или Бреста, затем самолётом. Сравним суммы с поездом туда и обратно. Проверьте стыковки, выезд возможен накануне.':'Для Гродно учтём поезд из Минска или Бреста, для других городов — примерную стоимость трансфера в обе стороны.'
 familyUpdate();let agesOK=hotelInput();$('#chips').innerHTML=['Любое',...interests].map((x,i)=>btn('topic'+i,x,'pill '+(i-1===draft.topic?'active':''))).join('')
 $('output').textContent=money(draft.budget);let n=draft.ride?pool().length:matchingCities(draft).length,ok=['date','nights','people'].every(k=>$('#'+k).value&&$('#'+k).checkValidity())
 const matching=ids.filter(i=>eligible(i,draft)&&(draft.topic<0||themes[i].includes(draft.topic)));
@@ -523,7 +550,7 @@ function nearbyDates(c,candidates){
  if(!cache||cache.expiry<=Date.now())continue
  for(const x of cache.list){
  if(x.out===c.date||Date.parse(x.back)-Date.parse(x.out)!==c.nights*86400000)continue
- const test={...c,date:x.out,selectedAir:{[i]:path.destination}}
+ const test={...c,date:x.out,selectedAir:{[i]:path.key}}
  if(verified(i,test))byDay.set(x.out,Math.min(byDay.get(x.out)??Infinity,price(i,test)))
  }}}
  return [...byDay].sort((a,b)=>Math.abs(Date.parse(a[0])-Date.parse(c.date))-Math.abs(Date.parse(b[0])-Date.parse(c.date))).slice(0,3)
@@ -542,7 +569,7 @@ async function choose(){
  const jobs=[...new Map(routes.flatMap(i=>pathsFor(i,c)).map(o=>[o.query,o])).values()]
  cancelScan(); const controller=new AbortController();scan=controller
  const dates=airDetails(routes[0],c)
- popup(c.strict?'Проверяем поездку':'Проверяем перелёты','<div class="scan"><strong>'+esc(ports[c.port][0])+' · '+ruDate(c.date)+' — '+ruDate(dates.back)+'</strong><progress max="'+jobs.length+'" value="0"></progress><p role="status"></p><small>'+(c.strict?'Сначала проверим билеты, затем проживание.':'Считаем билеты на всех и примерную стоимость проживания.')+' Если прилёт в другом городе, добавим оценку наземной дороги туда и обратно. Без цены билета на обе даты город не выпадет.</small><button class="pill" id="stopScan">Вернуться к настройкам</button></div>')
+ popup(c.strict?'Проверяем поездку':'Проверяем перелёты','<div class="scan"><strong>'+esc(ports[c.port][0])+' · '+ruDate(c.date)+' — '+ruDate(dates.back)+'</strong><progress max="'+jobs.length+'" value="0"></progress><p role="status"></p><small>'+(c.strict?'Сначала проверим билеты, затем проживание.':'Считаем билеты на всех и примерную стоимость проживания.')+' Учитываем поезд до аэропорта и другие наземные участки в обе стороны по оценке. Без цены билета на обе даты город не выпадет.</small><button class="pill" id="stopScan">Вернуться к настройкам</button></div>')
  const el=$('.scan'),valid=()=>scan===controller&&dlg.open&&el.isConnected
  $('#stopScan').onclick=()=>{cancelScan();setup(b);draft={...c};for(const k of ['port','date','nights','people','budget','stay','kids'])if(c[k]!=null)$('#'+k).value=k==='kids'?(c[k]||1):c[k];$('#withKids').checked=!!c.kids;update()}
  c.flightProblems=[]
